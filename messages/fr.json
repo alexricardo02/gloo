@@ -37,22 +37,9 @@
     "title": "Jeux",
     "subtitle": "Jouez avec votre groupe et battez le record !",
     "neverhaveiever": "Je n'ai jamais",
-    "truthordare": "Action ou Vérité",
-    "game1Title": "Je n'ai jamais",
-    "game1Desc": "Le grand classique pour briser la glace et déclencher des rires avec votre groupe.",
-    "game1Tag": "Populaire",
-    "game2Title": "Action ou Vérité",
-    "game2Desc": "Pimentez l'avant-soirée avec des défis fous et des révélations.",
-    "game2Tag": "Chaud",
-    "game3Title": "Qui est le plus susceptible de",
-    "game3Desc": "Découvrez ce que vos amis pensent vraiment les uns des autres.",
-    "game3Tag": "Fête",
-    "game4Title": "Busdriver",
-    "game4Desc": "Un jeu de cartes rapide où la stratégie compte et les perdants boivent.",
-    "game4Tag": "Classique"
+    "truthordare": "Action ou Vérité"
   },
   "NeverHaveIEver": {
-    "title": "Je n'ai jamais",
     "prefix": "Je n'ai jamais...",
     "tapForNext": "Appuyez pour le suivant",
     "questions": [
@@ -166,9 +153,6 @@
     ]
   },
   "TruthOrDare": {
-    "title": "Action ou Vérité",
-    "truth": "Vérité",
-    "dare": "Action",
     "prompts": [
       { "type": "truth", "text": "Quel est ton plus grand regret concernant une relation passée ?" },
       { "type": "truth", "text": "Qui dans cette pièce trouves-tu le/la plus attirant(e) ?" },
@@ -244,8 +228,6 @@
     "howItWorksDesc": "Ces filtres contrôlent les groupes que vous voyez. Les modifications s'appliquent immédiatement après l'enregistrement.",
     "lookingFor": "À la recherche de",
     "ageRange": "Tranche d'âge",
-    "minAge": "Âge min",
-    "maxAge": "Âge max",
     "maxDistance": "Distance max",
     "apply": "Appliquer les préférences",
     "saving": "Enregistrement...",
@@ -401,7 +383,10 @@
     "passwordTooLongError": "Le mot de passe est trop long (72 octets maximum ; certains caractères spéciaux comptent pour plus d'un).",
     "tooManyAttemptsError": "Trop de tentatives. Veuillez patienter quelques minutes et réessayer.",
     "sessionExpiredError": "Votre session a expiré. Veuillez vous reconnecter.",
-    "changePasswordGenericError": "Une erreur est survenue. Veuillez réessayer."
+    "changePasswordGenericError": "Une erreur est survenue. Veuillez réessayer.",
+    "sending": "Envoi...",
+    "resetLinkSentTitle": "Lien de réinitialisation envoyé !",
+    "resetLinkSentDesc": "Consultez vos e-mails pour trouver le lien de réinitialisation du mot de passe."
   },
   "CreateGroup": {
     "locationChangeLimit": "Tu as changé ta position trop souvent aujourd'hui. Réessaie demain.",
@@ -432,8 +417,6 @@
     "createProfile": "Créer le Profil",
     "saving": "Enregistrement...",
     "error": "Une erreur est survenue. Veuillez réessayer.",
-    "minAge": "L'âge minimum doit être d'au moins 18 ans.",
-    "maxAge": "L'âge maximum doit être supérieur à l'âge minimum.",
     "editGroupTitle": "Modifier votre groupe",
     "galleryLabel": "Galerie du groupe ({count}/6)",
     "addPhoto": "Ajouter",
@@ -468,7 +451,6 @@
     "unblock": "Débloquer",
     "noBlockedGroups": "Aucun groupe bloqué",
     "noBlockedGroupsDesc": "Les groupes que vous bloquez apparaîtront ici. Vous pouvez les débloquer à tout moment.",
-    "groupUnblocked": "Groupe débloqué",
     "noMessagesPreview": "Pas encore de messages"
   },
   "Chat": {
@@ -481,7 +463,6 @@
     "confirmBlockDesc": "Êtes-vous sûr ? Cela masquera le chat et empêchera tout contact futur.",
     "blockConfirm": "Bloquer",
     "cancel": "Annuler",
-    "groupBlocked": "Groupe bloqué",
     "groupReported": "Signalement envoyé",
     "blockedChatError": "Cette conversation n'est plus disponible.",
     "messageEmpty": "Le message ne peut pas être vide.",

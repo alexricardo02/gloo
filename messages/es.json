@@ -37,22 +37,9 @@
     "title": "Juegos",
     "subtitle": "¡Juega con tu grupo y establece un récord!",
     "neverhaveiever": "Yo Nunca",
-    "truthordare": "Verdad o Reto",
-    "game1Title": "Yo Nunca",
-    "game1Desc": "El clásico definitivo para romper el hielo y hacer reír a tu grupo.",
-    "game1Tag": "Popular",
-    "game2Title": "Verdad o Reto",
-    "game2Desc": "Dale sabor a la previa con retos locos y revelaciones inesperadas.",
-    "game2Tag": "Picante",
-    "game3Title": "¿Quién Es Más Probable?",
-    "game3Desc": "Descubre lo que tus amigos realmente piensan el uno del otro.",
-    "game3Tag": "Fiesta",
-    "game4Title": "El Conductor",
-    "game4Desc": "Un juego de cartas rápido donde la estrategia importa y los perdedores beben.",
-    "game4Tag": "Clásico"
+    "truthordare": "Verdad o Reto"
   },
   "NeverHaveIEver": {
-    "title": "Yo Nunca",
     "prefix": "Yo nunca...",
     "tapForNext": "Toca para cambiar",
     "questions": [
@@ -166,9 +153,6 @@
     ]
   },
   "TruthOrDare": {
-    "title": "Verdad o Reto",
-    "truth": "Verdad",
-    "dare": "Reto",
     "prompts": [
       { "type": "truth", "text": "¿Cuál es tu mayor arrepentimiento de una relación pasada?" },
       { "type": "truth", "text": "¿Quién de esta habitación te parece más atractivo/a?" },
@@ -244,8 +228,6 @@
     "howItWorksDesc": "Estos filtros controlan qué grupos ves en el feed de descubrimiento. Los cambios se aplican inmediatamente al guardar.",
     "lookingFor": "Busco",
     "ageRange": "Rango de Edad",
-    "minAge": "Edad mínima",
-    "maxAge": "Edad máxima",
     "maxDistance": "Distancia Máxima",
     "apply": "Aplicar Preferencias",
     "saving": "Guardando...",
@@ -401,7 +383,10 @@
     "passwordTooLongError": "La contraseña es demasiado larga (máximo 72 bytes; algunos caracteres especiales cuentan como más de uno).",
     "tooManyAttemptsError": "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
     "sessionExpiredError": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
-    "changePasswordGenericError": "Algo salió mal. Inténtalo de nuevo."
+    "changePasswordGenericError": "Algo salió mal. Inténtalo de nuevo.",
+    "sending": "Enviando...",
+    "resetLinkSentTitle": "¡Enlace enviado!",
+    "resetLinkSentDesc": "Revisa tu correo para encontrar el enlace para restablecer tu contraseña."
   },
   "CreateGroup": {
     "locationChangeLimit": "Has cambiado tu ubicación demasiadas veces hoy. Inténtalo de nuevo mañana.",
@@ -432,8 +417,6 @@
     "createProfile": "Crear Perfil",
     "saving": "Guardando...",
     "error": "Algo salió mal. Por favor intenta de nuevo.",
-    "minAge": "La edad mínima debe ser al menos 18.",
-    "maxAge": "La edad máxima debe ser mayor que la edad mínima.",
     "editGroupTitle": "Editar tu Grupo",
     "galleryLabel": "Galería del Grupo ({count}/6)",
     "addPhoto": "Añadir",
@@ -468,7 +451,6 @@
     "unblock": "Desbloquear",
     "noBlockedGroups": "No hay grupos bloqueados",
     "noBlockedGroupsDesc": "Los grupos que bloquees aparecerán aquí. Puedes desbloquearlos en cualquier momento.",
-    "groupUnblocked": "Grupo desbloqueado",
     "noMessagesPreview": "Aún no hay mensajes"
   },
   "Chat": {
@@ -481,7 +463,6 @@
     "confirmBlockDesc": "¿Estás seguro? Esto ocultará el chat y evitará más contacto.",
     "blockConfirm": "Bloquear",
     "cancel": "Cancelar",
-    "groupBlocked": "Grupo bloqueado",
     "groupReported": "Reporte enviado",
     "blockedChatError": "Esta conversación ya no está disponible.",
     "messageEmpty": "El mensaje no puede estar vacío.",

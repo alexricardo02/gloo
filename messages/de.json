@@ -37,22 +37,9 @@
     "title": "Spiele",
     "subtitle": "Spiele mit deiner Gruppe und knack den Highscore!",
     "neverhaveiever": "Ich hab noch nie",
-    "truthordare": "Wahrheit oder Pflicht",
-    "game1Title": "Ich hab noch nie",
-    "game1Desc": "Der ultimative Klassiker, um das Eis zu brechen und die Gruppe zum Lachen zu bringen.",
-    "game1Tag": "Beliebt",
-    "game2Title": "Wahrheit oder Pflicht",
-    "game2Desc": "Bring Schwung ins Vorglühen mit verrückten Aufgaben und Enthüllungen.",
-    "game2Tag": "Heiß",
-    "game3Title": "Wer würde eher",
-    "game3Desc": "Finde heraus, was deine Freunde wirklich übereinander denken.",
-    "game3Tag": "Party",
-    "game4Title": "Busfahrer",
-    "game4Desc": "Ein rasantes Kartenspiel, bei dem Strategie zählt und die Verlierer trinken.",
-    "game4Tag": "Klassiker"
+    "truthordare": "Wahrheit oder Pflicht"
   },
   "NeverHaveIEver": {
-    "title": "Ich hab noch nie",
     "prefix": "Ich hab noch nie...",
     "tapForNext": "Tippen für die nächste Frage",
     "questions": [
@@ -166,9 +153,6 @@
     ]
   },
   "TruthOrDare": {
-    "title": "Wahrheit oder Pflicht",
-    "truth": "Wahrheit",
-    "dare": "Pflicht",
     "prompts": [
       {
         "type": "truth",
@@ -516,7 +500,10 @@
     "passwordTooLongError": "Das Passwort ist zu lang (maximal 72 Byte; manche Sonderzeichen zählen mehrfach).",
     "tooManyAttemptsError": "Zu viele Versuche. Bitte warte ein paar Minuten und versuche es erneut.",
     "sessionExpiredError": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
-    "changePasswordGenericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+    "changePasswordGenericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+    "sending": "Wird gesendet...",
+    "resetLinkSentTitle": "Link zum Zurücksetzen gesendet!",
+    "resetLinkSentDesc": "Schau in deine E-Mails, dort findest du den Link zum Zurücksetzen deines Passworts."
   },
   "CreateGroup": {
     "locationChangeLimit": "Du hast deinen Standort heute zu oft geändert. Bitte versuche es morgen erneut.",
@@ -547,8 +534,6 @@
     "createProfile": "Profil erstellen",
     "saving": "Speichern...",
     "error": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
-    "minAge": "Mindestalter muss mindestens 18 sein.",
-    "maxAge": "Höchstalter muss über dem Mindestalter liegen.",
     "editGroupTitle": "Gruppe bearbeiten",
     "galleryLabel": "Gruppenfotos ({count}/6)",
     "addPhoto": "Hinzufügen",
@@ -583,7 +568,6 @@
     "unblock": "Entblocken",
     "noBlockedGroups": "Keine blockierten Gruppen",
     "noBlockedGroupsDesc": "Gruppen, die du blockierst, erscheinen hier. Du kannst sie jederzeit entblocken.",
-    "groupUnblocked": "Gruppe entblockt",
     "noMessagesPreview": "Noch keine Nachrichten"
   },
   "Chat": {
@@ -596,7 +580,6 @@
     "confirmBlockDesc": "Bist du sicher? Der Chat wird ausgeblendet und weiterer Kontakt verhindert.",
     "blockConfirm": "Blockieren",
     "cancel": "Abbrechen",
-    "groupBlocked": "Gruppe blockiert",
     "groupReported": "Meldung gesendet",
     "blockedChatError": "Diese Unterhaltung ist nicht mehr verfügbar.",
     "messageEmpty": "Die Nachricht darf nicht leer sein.",
@@ -762,8 +745,6 @@
     "howItWorksDesc": "Diese Filter steuern, welche Gruppen du im Entdecken-Feed siehst. Änderungen werden sofort nach dem Speichern angewendet.",
     "lookingFor": "Ich suche",
     "ageRange": "Altersgruppe",
-    "minAge": "Mindestalter",
-    "maxAge": "Höchstalter",
     "maxDistance": "Maximale Entfernung",
     "apply": "Einstellungen anwenden",
     "saving": "Speichern...",

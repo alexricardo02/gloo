@@ -37,22 +37,9 @@
     "title": "Games",
     "subtitle": "Play with your group and set the highscore!",
     "neverhaveiever": "Never have I ever",
-    "truthordare": "Truth or Dare",
-    "game1Title": "Never Have I Ever",
-    "game1Desc": "The ultimate classic to break the ice and trigger laughs with your group.",
-    "game1Tag": "Popular",
-    "game2Title": "Truth or Dare",
-    "game2Desc": "Spice up the pre-party with wild challenges and revelations.",
-    "game2Tag": "Hot",
-    "game3Title": "Most Likely To",
-    "game3Desc": "Find out what your friends really think about each other.",
-    "game3Tag": "Party",
-    "game4Title": "Busdriver",
-    "game4Desc": "A fast-paced card game where strategy matters, and losers drink up.",
-    "game4Tag": "Classic"
+    "truthordare": "Truth or Dare"
   },
   "NeverHaveIEver": {
-    "title": "Never Have I Ever",
     "prefix": "Never have I ever...",
     "tapForNext": "Tap for next",
     "questions": [
@@ -166,9 +153,6 @@
     ]
   },
   "TruthOrDare": {
-    "title": "Truth or Dare",
-    "truth": "Truth",
-    "dare": "Dare",
     "prompts": [
       {
         "type": "truth",
@@ -507,14 +491,7 @@
     "confirmDeleteButton": "Delete My Account",
     "deleting": "Deleting...",
     "cancelButton": "Cancel",
-    "description": "Enter your email address and we will send you a link to reset your password.",
-    "emailPlaceholder": "Email Address",
-    "submitButton": "Send Reset Link",
     "sending": "Sending...",
-    "backToLogin": "Back to Sign in",
-    "successTitle": "Check Your Email",
-    "successMessage": "If an account exists with that email, we've sent a password reset link.",
-    "checkSpam": "Please check your spam folder if you don't see the email in your inbox.",
     "resetLinkSentTitle": "Reset link sent!",
     "resetLinkSentDesc": "Check your email for the password reset link.",
     "currentPasswordLabel": "Current password",
@@ -563,8 +540,6 @@
     "createProfile": "Create Profile",
     "saving": "Saving...",
     "error": "Something went wrong. Please try again.",
-    "minAge": "Minimum age must be at least 18.",
-    "maxAge": "Maximum age must be greater than minimum age.",
     "editGroupTitle": "Edit Your Group",
     "galleryLabel": "Group Gallery ({count}/6)",
     "addPhoto": "Add",
@@ -599,7 +574,6 @@
     "unblock": "Unblock",
     "noBlockedGroups": "No blocked groups",
     "noBlockedGroupsDesc": "Groups you block will appear here. You can unblock them anytime.",
-    "groupUnblocked": "Group unblocked",
     "noMessagesPreview": "No messages yet"
   },
   "Chat": {
@@ -612,7 +586,6 @@
     "confirmBlockDesc": "Are you sure? This will hide the chat and prevent further contact.",
     "blockConfirm": "Block",
     "cancel": "Cancel",
-    "groupBlocked": "Group blocked",
     "groupReported": "Report sent",
     "blockedChatError": "This conversation is no longer available.",
     "messageEmpty": "Message cannot be empty.",
@@ -778,8 +751,6 @@
     "howItWorksDesc": "These filters control which groups you see in the discovery feed. Changes apply immediately after saving.",
     "lookingFor": "Looking for",
     "ageRange": "Age Range",
-    "minAge": "Min age",
-    "maxAge": "Max age",
     "maxDistance": "Max Distance",
     "apply": "Apply Preferences",
     "saving": "Saving...",
