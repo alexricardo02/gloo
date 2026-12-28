@@ -54,6 +54,11 @@
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^4.1.11"
   },
+  "overrides": {
+    "cross-spawn": "^7.1.1",
+    "effect": "^3.22.1",
+    "mysql2": "^3.24.7"
+  },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"
   }
