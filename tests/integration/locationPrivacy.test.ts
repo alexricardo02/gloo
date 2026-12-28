@@ -51,7 +51,7 @@ async function hostWithGroup(lat: number | null = null, lon: number | null = nul
   return { userId: user.id, groupId: user.group!.id, photo: user.group!.photos[0] };
 }
 
-/** The form the preferences page submits (keeps the stored photo). */
+/** The edit form (keeps the stored photo), with or without coordinates. */
 function form(photo: string, latitude?: string, longitude?: string) {
   const data = validGroupForm();
   data.append("existingPhotos", photo);

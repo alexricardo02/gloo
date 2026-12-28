@@ -68,7 +68,9 @@ export default function CreateGroupPage() {
         setPendingLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude });
         setLocationStatus("idle");
       },
+      // A timeout ends here too.
       () => setLocationStatus("denied"),
+      { timeout: 15_000 },
     );
   };
 
@@ -230,7 +232,8 @@ export default function CreateGroupPage() {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (loading || loadState !== "ready") return;
+    // A save now would drop the position the user just asked for.
+    if (loading || loadState !== "ready" || locationStatus === "locating") return;
 
     if (photos.length === 0 && existingPhotos.length === 0) {
       setShowPhotoAlert(true);
@@ -821,9 +824,9 @@ export default function CreateGroupPage() {
             <button
               type="submit"
               data-testid="create-group-submit"
-              disabled={!agreed || loading || loadState !== "ready"}
+              disabled={!agreed || loading || loadState !== "ready" || locationStatus === "locating"}
               aria-busy={loadState === "loading"}
-              className={`w-full font-black py-5 rounded-[1.5rem] text-sm uppercase tracking-[0.2em] transition-all min-h-[48px] ${agreed
+              className={`w-full font-black py-5 rounded-[1.5rem] text-sm uppercase tracking-[0.2em] transition-all min-h-[48px] ${agreed && locationStatus !== "locating"
                   ? "bg-accent text-on-accent hover:opacity-90 active:scale-[0.99] shadow-lg shadow-accent/20 cursor-pointer"
                   : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
                 }`}

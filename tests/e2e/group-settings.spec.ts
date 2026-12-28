@@ -128,6 +128,48 @@ test('editing saves without geolocation; only "update my location" asks for it',
   await page.context().close();
 });
 
+test('saving waits for a requested location and then sends it', async ({ browser }) => {
+  const page = await signedInPage(browser);
+  // The test decides when, and how, the browser answers a position request.
+  await page.addInitScript(() => {
+    navigator.geolocation.getCurrentPosition = (success, error, options) => {
+      Object.assign(window, { positionRequest: { success, error, timeout: options?.timeout } });
+    };
+  });
+  type Controlled = {
+    positionRequest: { success: (p: unknown) => void; error: (e: unknown) => void; timeout?: number };
+  };
+  const submit = page.getByTestId('create-group-submit');
+  const update = page.getByTestId('update-location-btn');
+
+  await openEditScreen(page);
+  await update.click();
+  await expect(submit).toBeDisabled();
+  expect(await page.evaluate(() => (window as unknown as Controlled).positionRequest.timeout)).toBe(15_000);
+
+  // Code 3 is a timeout.
+  await page.evaluate(() => (window as unknown as Controlled).positionRequest.error({ code: 3 }));
+  await expect(page.getByText("We couldn't get your location.", { exact: false })).toBeVisible();
+  await expect(submit).toBeEnabled();
+
+  await update.click();
+  await expect(submit).toBeDisabled();
+  await page.evaluate(() =>
+    (window as unknown as Controlled).positionRequest.success({ coords: { latitude: 48.137, longitude: 11.575 } }),
+  );
+  await expect(page.getByText('Your new location will be applied when you save.')).toBeVisible();
+  await expect(submit).toBeEnabled();
+
+  const [save] = await Promise.all([
+    page.waitForRequest((request) => !!request.headers()['content-type']?.startsWith('multipart/form-data')),
+    submit.click(),
+  ]);
+  expect(save.postData()).toMatch(/latitude"\r\n\r\n48\.137\r\n/);
+  expect(save.postData()).toMatch(/longitude"\r\n\r\n11\.575\r\n/);
+  await page.waitForURL('**/en/search-groups');
+  await page.context().close();
+});
+
 test('saving waits for the group to load, and a failed load can be retried', async ({ browser }) => {
   const page = await signedInPage(browser);
   // The first server action on this screen is the load; let it fail.
