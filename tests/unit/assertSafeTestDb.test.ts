@@ -45,6 +45,23 @@ describe("assertSafeTestDb (test DB guard)", () => {
     ).toThrow(/does not end in "_test"/);
   });
 
+  // pg lets these query parameters override the host checked above.
+  it.each([
+    ["host", "?host=db.abc.supabase.co"],
+    ["host", "?schema=public&host=db.abc.supabase.co"],
+    ["hostaddr", "?hostaddr=203.0.113.7"],
+  ])("rejects a %s query parameter (%s)", (name, query) => {
+    const url = `postgresql://u:SuperSecret123@localhost:5433/gloo_test${query}`;
+    expect(() => assertSafeTestDb(url)).toThrow(UnsafeTestDatabaseError);
+    expect(() => assertSafeTestDb(url)).toThrow(`Remove the "${name}" query parameter`);
+    expect(() => assertSafeTestDb(url)).not.toThrow(/SuperSecret123/);
+  });
+
+  it("accepts other query parameters", () => {
+    const url = "postgresql://u:p@localhost:5433/gloo_test?schema=public";
+    expect(assertSafeTestDb(url)).toBe(url);
+  });
+
   it("rejects non-postgres and unparseable URLs", () => {
     expect(() => assertSafeTestDb("mysql://u:p@localhost/x_test")).toThrow(/postgresql:\/\//);
     expect(() => assertSafeTestDb("not a url")).toThrow(/not a valid URL/);

@@ -11,7 +11,7 @@ import { canonicalPair } from "@/lib/chats";
  * production before Pack 4: reversed duplicate chats, non-canonical pairs and
  * the old hard-coded English match message.
  *
- * The test DB already has the new columns (db push), so the run exercises the
+ * The test DB already has the new columns (it is fully migrated), so the run exercises the
  * data steps and the "create only if missing" guards. The canonical-pair CHECK
  * is dropped first so pre-migration rows can be inserted; the migration adds
  * it back.

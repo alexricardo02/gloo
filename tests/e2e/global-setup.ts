@@ -4,7 +4,6 @@ import path from 'path';
 import fs from 'fs';
 import http from 'http';
 import { assertSafeTestDb } from '../assertSafeTestDb';
-import { applyRlsLockdown } from '../applyRlsLockdown';
 import { callE2eApi as postE2eApi, emailFlowsEnabled, registerAndSignIn } from './helpers/auth';
 
 const AUTH_DIR = path.join(__dirname, '.auth');
@@ -67,21 +66,17 @@ async function globalSetup(config: FullConfig) {
   await waitForServer(`${baseURL}/en`);
 
   // SAFETY: the next command wipes the target database. Re-validate the URL
-  // right here (not only in playwright.config.ts) and pass it explicitly so
-  // Prisma can never fall back to DIRECT_URL from `.env` (prisma.config.ts
-  // loads dotenv, which does not override vars that are already set).
+  // right here (not only in playwright.config.ts) and pass it explicitly to
+  // the prepare script, which hands it on to Prisma, so nothing can fall back
+  // to DIRECT_URL from `.env`.
   const testDbUrl = assertSafeTestDb(process.env.TEST_DATABASE_URL, 'TEST_DATABASE_URL');
 
-  // Push schema (force-reset for clean test state)
-  console.log('[global-setup] Pushing Prisma schema to the test database...');
-  execSync('npx prisma db push --force-reset --accept-data-loss', {
+  // Empty the database and apply the migrations (clean test state, RLS on).
+  execSync('node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-db.mjs prepare', {
     cwd: PROJECT_ROOT,
-    env: { ...process.env, DATABASE_URL: testDbUrl, DIRECT_URL: testDbUrl },
+    env: { ...process.env, TEST_DATABASE_URL: testDbUrl },
     stdio: 'inherit',
   });
-  // `db push` skips raw-SQL migrations; run E2E with the production RLS lockdown.
-  await applyRlsLockdown(testDbUrl, PROJECT_ROOT);
-  console.log('[global-setup] Applied the deny-all RLS migration.');
 
   const timestamp = Date.now();
 
