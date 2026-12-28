@@ -67,6 +67,8 @@ const groupSchema = z
   .refine((v) => v.ageMin <= v.ageMax, "ageOrder")
   .refine(searchRangeOrdered, "searchAgeOrder");
 
+const preferencesSchema = z.object(searchShape).refine(searchRangeOrdered, "searchAgeOrder");
+
 type Location = { latitude: number; longitude: number };
 
 type Parsed<T> = { ok: true; data: T } | { ok: false; messageKey: string };
@@ -83,6 +85,10 @@ function parseLocation(formData: FormData): Parsed<Location | null> {
   if (!latitude && !longitude) return { ok: true, data: null };
   const location = parseCoarseLocation(latitude, longitude);
   return location ? { ok: true, data: location } : { ok: false, messageKey: "locationInvalid" };
+}
+
+export function parsePreferencesForm(formData: FormData) {
+  return toParsed(preferencesSchema.safeParse(Object.fromEntries(formData)));
 }
 
 export function parseGroupForm(formData: FormData) {

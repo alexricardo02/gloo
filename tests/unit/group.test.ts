@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { getGroupByUser, loadOwnGroup, createGroupAction, deleteGroupAction } from '@/app/actions/group';
+import { getGroupByUser, loadOwnGroup, createGroupAction, updatePreferencesAction, deleteGroupAction } from '@/app/actions/group';
 import { prisma } from '@/lib/prisma';
 import { getOptionalUserId, requireUserId, UnauthorizedError } from '@/lib/session';
 import { redirect } from 'next/navigation';
@@ -13,6 +13,7 @@ vi.mock('@/lib/prisma', () => ({
     group: {
       findUnique: vi.fn(),
       upsert: vi.fn(),
+      updateMany: vi.fn(),
       delete: vi.fn(),
     },
   },
@@ -464,6 +465,44 @@ describe('Group Server Actions (Unit Tests)', () => {
       expect(result).toEqual({ ok: false, code: 'INTERNAL' });
       expect(remove).toHaveBeenCalledWith([vi.mocked(upload).mock.calls[0][0]]);
       expect(remove).not.toHaveBeenCalledWith(expect.arrayContaining([KEY_A]));
+    });
+  });
+
+  describe('updatePreferencesAction', () => {
+    const preferences = (overrides: Record<string, string> = {}) =>
+      createFormData({ searchGender: 'MALE', searchAgeMin: '20', searchAgeMax: '30', maxDistance: '15', ...overrides });
+
+    it('should reject callers without a session', async () => {
+      asUser(null);
+      await expect(updatePreferencesAction(preferences())).resolves.toEqual({ ok: false, code: 'UNAUTHORIZED' });
+      expect(prisma.group.updateMany).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      [{ searchGender: 'OTHER' }, 'searchGenderInvalid'],
+      [{ searchAgeMin: '5' }, 'searchAgeInvalid'],
+      [{ searchAgeMin: '30', searchAgeMax: '20' }, 'searchAgeOrder'],
+      [{ maxDistance: '99999' }, 'distanceInvalid'],
+    ])('should reject %o and write nothing', async (overrides, messageKey) => {
+      asUser('user-123');
+      await expect(updatePreferencesAction(preferences(overrides))).resolves.toEqual({
+        ok: false,
+        code: 'VALIDATION',
+        messageKey,
+      });
+      expect(prisma.group.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('should report NOT_FOUND without a group', async () => {
+      asUser('user-123');
+      vi.mocked(prisma.group.updateMany).mockResolvedValueOnce({ count: 0 });
+      await expect(updatePreferencesAction(preferences())).resolves.toEqual({ ok: false, code: 'NOT_FOUND' });
+    });
+
+    it('should report a database error as INTERNAL', async () => {
+      asUser('user-123');
+      vi.mocked(prisma.group.updateMany).mockRejectedValueOnce(new Error('db down'));
+      await expect(updatePreferencesAction(preferences())).resolves.toEqual({ ok: false, code: 'INTERNAL' });
     });
   });
 

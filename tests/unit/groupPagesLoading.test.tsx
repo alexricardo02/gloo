@@ -13,7 +13,6 @@ vi.mock("next-intl", () => ({
 }));
 vi.mock("@/app/actions/group", () => ({
   createGroupAction: vi.fn(),
-  getGroupByUser: vi.fn(),
   loadOwnGroup: vi.fn(),
   updatePreferencesAction: vi.fn(),
 }));

@@ -773,7 +773,6 @@
     "sending": "Sending..."
   },
   "Preferences": {
-    "locationChangeLimit": "You changed your location too often today. Please try again tomorrow.",
     "title": "Search Preferences",
     "howItWorksTitle": "How it works",
     "howItWorksDesc": "These filters control which groups you see in the discovery feed. Changes apply immediately after saving.",
@@ -791,7 +790,6 @@
     "genderDiverse": "Diverse",
     "noGroupAlert": "Please create a group profile first.",
     "saveError": "Error saving preferences.",
-    "geolocationError": "Geolocation not supported.",
     "loadError": "We couldn't load your group. Check your connection and try again.",
     "retry": "Try again"
   },

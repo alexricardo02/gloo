@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
-import { getGroupByUser, loadOwnGroup, createGroupAction } from "@/app/actions/group";
+import { loadOwnGroup, updatePreferencesAction } from "@/app/actions/group";
 import { ArrowLeft, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { GROUP_LIMIT_VALUES, MAX_AGE, MAX_DISTANCE_KM, MIN_AGE, MIN_DISTANCE_KM } from "@/lib/groupLimits";
@@ -49,91 +49,36 @@ export default function PreferencesPage() {
     setLoadAttempt((attempt) => attempt + 1);
   };
 
-  function errorText(messageKey?: string) {
-    if (messageKey === "locationChangeLimit") return t("locationChangeLimit");
-    if (messageKey && tValidation.has(messageKey)) return tValidation(messageKey, GROUP_LIMIT_VALUES);
-    return t("saveError");
-  }
-
   async function handleSave() {
     if (loading || loadState !== "ready") return;
     setLoading(true);
 
-    const existingGroup = await getGroupByUser();
-    if (!existingGroup) {
-      alert(t("noGroupAlert"))
-      setLoading(false);
-      router.push(`/${locale}/profile/create-group`);
-      return;
-    }
-
     const formData = new FormData();
+    formData.set("searchGender", searchGender);
+    formData.set("searchAgeMin", String(searchAgeMin));
+    formData.set("searchAgeMax", String(searchAgeMax));
+    formData.set("maxDistance", String(maxDistance));
 
-    formData.append("membersCount", String((existingGroup.membersCount as number) ?? 1));
-    formData.append("groupGender", (existingGroup.gender as string) ?? "MIXED");
-    formData.append("ageMin", String((existingGroup.ageMin as number) ?? 18));
-    formData.append("ageMax", String((existingGroup.ageMax as number) ?? 30));
-    formData.append("description", (existingGroup.description as string) ?? "");
-    formData.append("publicProfile", (existingGroup.publicProfile as boolean) ? "true" : "false");
-
-    const photos = (existingGroup.photos as string[]) ?? [];
-    photos.forEach((url) => formData.append("existingPhotos", url));
-
-    const instagram = (existingGroup.instagram as string[]) ?? [];
-    instagram.forEach((handle, i) => formData.append(`instagram[${i}]`, handle));
-
-    formData.append("searchGender", searchGender);
-    formData.append("searchAgeMin", String(searchAgeMin));
-    formData.append("searchAgeMax", String(searchAgeMax));
-    formData.append("maxDistance", String(maxDistance));
-
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          try {
-            formData.append("latitude", String(position.coords.latitude));
-            formData.append("longitude", String(position.coords.longitude));
-            const result = await createGroupAction(formData, locale);
-            if (result && !result.ok) {
-              alert(errorText(result.messageKey));
-              return;
-            }
-          } catch (err: unknown) {
-            const e = err as Error;
-            if (e?.message === "NEXT_REDIRECT") {
-              setSaved(true);
-              setTimeout(() => router.push(`/${locale}/search-groups`), 800);
-              return;
-            }
-            console.error(err);
-            alert(t("saveError"))
-          } finally {
-            setLoading(false);
-          }
-        },
-        () => {
-          formData.append("latitude", String((existingGroup.latitude as number) ?? ""));
-          formData.append("longitude", String((existingGroup.longitude as number) ?? ""));
-          createGroupAction(formData, locale)
-            .then((result) => {
-              if (result && !result.ok) {
-                alert(errorText(result.messageKey));
-              }
-            })
-            .catch((err: unknown) => {
-              const e = err as Error;
-              if (e?.message !== "NEXT_REDIRECT") console.error(err);
-            })
-            .finally(() => {
-              setSaved(true);
-              setTimeout(() => router.push(`/${locale}/search-groups`), 800);
-              setLoading(false);
-            });
-        }
-      );
-    } else {
+    try {
+      const result = await updatePreferencesAction(formData);
+      if (result.ok) {
+        setSaved(true);
+        setTimeout(() => router.push(`/${locale}/search-groups`), 800);
+      } else if (result.code === "NOT_FOUND") {
+        alert(t("noGroupAlert"));
+        router.push(`/${locale}/profile/create-group`);
+      } else {
+        alert(
+          result.messageKey && tValidation.has(result.messageKey)
+            ? tValidation(result.messageKey, GROUP_LIMIT_VALUES)
+            : t("saveError"),
+        );
+      }
+    } catch (error) {
+      console.error(error);
+      alert(t("saveError"));
+    } finally {
       setLoading(false);
-      alert(t("geolocationError"));
     }
   }
 

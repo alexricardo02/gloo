@@ -13,7 +13,7 @@ import { type ActionResult, fail, ok } from "@/lib/actionResult";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { LOCATION_CHANGE_LIMIT_PER_DAY } from "@/lib/geo";
 import { MAX_GROUP_PHOTOS } from "@/lib/groupLimits";
-import { parseGroupForm } from "@/lib/groupSchema";
+import { parseGroupForm, parsePreferencesForm } from "@/lib/groupSchema";
 
 /**
  * Loads the caller's group. `data: null` means "no group"; a missing session
@@ -251,6 +251,33 @@ export async function createGroupAction(formData: FormData, locale: string): Pro
   }
 
   redirect(`/${locale}/search-groups`);
+}
+
+/**
+ * Saves the search preferences of the caller's group. Only searchGender,
+ * searchAgeMin, searchAgeMax and maxDistance are written.
+ *
+ * @returns NOT_FOUND without a group; `messageKey` of a VALIDATION error is a
+ * key in the "GroupValidation" namespace.
+ */
+export async function updatePreferencesAction(formData: FormData): Promise<ActionResult> {
+  let userId: string;
+  try {
+    userId = await requireUserId();
+  } catch {
+    return fail("UNAUTHORIZED");
+  }
+
+  const parsed = parsePreferencesForm(formData);
+  if (!parsed.ok) return fail("VALIDATION", parsed.messageKey);
+
+  try {
+    const { count } = await prisma.group.updateMany({ where: { userId }, data: parsed.data });
+    return count === 0 ? fail("NOT_FOUND") : ok();
+  } catch (error) {
+    console.error("Error saving preferences:", error);
+    return fail("INTERNAL");
+  }
 }
 
 /**

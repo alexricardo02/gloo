@@ -239,7 +239,6 @@
     "restart": "Siguiente Jugador"
   },
   "Preferences": {
-    "locationChangeLimit": "Has cambiado tu ubicación demasiadas veces hoy. Inténtalo de nuevo mañana.",
     "title": "Preferencias de Búsqueda",
     "howItWorksTitle": "Cómo funciona",
     "howItWorksDesc": "Estos filtros controlan qué grupos ves en el feed de descubrimiento. Los cambios se aplican inmediatamente al guardar.",
@@ -257,7 +256,6 @@
     "genderDiverse": "Diverso",
     "noGroupAlert": "Por favor, crea un perfil de grupo primero.",
     "saveError": "Error al guardar las preferencias.",
-    "geolocationError": "Geolocalización no soportada.",
     "loadError": "No hemos podido cargar tu grupo. Revisa tu conexión e inténtalo de nuevo.",
     "retry": "Reintentar"
   },

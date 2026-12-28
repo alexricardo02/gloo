@@ -757,7 +757,6 @@
     "sending": "Wird gesendet..."
   },
   "Preferences": {
-    "locationChangeLimit": "Du hast deinen Standort heute zu oft geändert. Bitte versuche es morgen erneut.",
     "title": "Sucheinstellungen",
     "howItWorksTitle": "Wie es funktioniert",
     "howItWorksDesc": "Diese Filter steuern, welche Gruppen du im Entdecken-Feed siehst. Änderungen werden sofort nach dem Speichern angewendet.",
@@ -775,7 +774,6 @@
     "genderDiverse": "Divers",
     "noGroupAlert": "Bitte erstelle zuerst ein Gruppenprofil.",
     "saveError": "Fehler beim Speichern der Einstellungen.",
-    "geolocationError": "Geolokalisierung wird nicht unterstützt.",
     "loadError": "Deine Gruppe konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
     "retry": "Erneut versuchen"
   },

@@ -127,3 +127,43 @@ test('a private group opened and saved without changes stays private', async ({ 
   await expect(visibility).not.toBeChecked();
   await page.context().close();
 });
+
+async function openPreferences(page: Page) {
+  await page.goto(url('en', '/profile/preferences'));
+  await expect(page.getByTestId('preferences-save')).toBeEnabled();
+}
+
+test('preferences saved with geolocation denied show success and survive a reload', async ({ browser }) => {
+  const page = await signedInPage(browser);
+  const alerts = watchAlerts(page);
+
+  await openPreferences(page);
+  await page.getByTestId('preferences-radius').fill('33');
+  await page.getByTestId('preferences-save').click();
+  await expect(page.getByTestId('preferences-save')).toHaveText('✓ Saved!');
+  await page.waitForURL('**/en/search-groups');
+
+  await openPreferences(page);
+  await expect(page.getByTestId('preferences-radius')).toHaveValue('33');
+  expect(alerts).toEqual([]);
+  await page.context().close();
+});
+
+test('a failed save of the preferences is not reported as success', async ({ browser }) => {
+  const page = await signedInPage(browser);
+  const alerts = watchAlerts(page);
+
+  await openPreferences(page);
+  // Only the save sends a FormData (multipart) server action.
+  await page.route('**/en/profile/preferences*', (route) =>
+    route.request().headers()['content-type']?.startsWith('multipart/form-data') ? route.abort() : route.fallback(),
+  );
+  await page.getByTestId('preferences-save').click();
+
+  await expect.poll(() => alerts).toEqual(['Error saving preferences.']);
+  await expect(page.getByTestId('preferences-save')).toHaveText('Apply Preferences');
+  // Longer than the redirect delay after a successful save.
+  await page.waitForTimeout(1500);
+  await expect(page).toHaveURL(/\/en\/profile\/preferences/);
+  await page.context().close();
+});

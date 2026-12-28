@@ -225,7 +225,6 @@
     }
   },
   "Preferences": {
-    "locationChangeLimit": "Hai cambiato posizione troppe volte oggi. Riprova domani.",
     "loadError": "Non è stato possibile caricare il tuo gruppo. Controlla la connessione e riprova.",
     "retry": "Riprova"
   },
