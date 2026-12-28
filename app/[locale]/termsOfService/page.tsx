@@ -44,7 +44,8 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="space-y-3">
+        {/* scroll-mt keeps the heading below the sticky header. */}
+        <section id="acceptable-use" className="space-y-3 scroll-mt-24">
           <h3 className="text-lg font-black uppercase tracking-tight">{t("section2Title")}</h3>
           <p className="text-gray-600 leading-relaxed font-medium">
             {t("section2Content")}

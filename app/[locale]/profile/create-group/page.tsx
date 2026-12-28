@@ -781,7 +781,7 @@ export default function CreateGroupPage() {
               {t.rich("termsText", {
                 terms: (chunks) => (
                   <a
-                    href="https://gloo.app/terms"
+                    href={`/${locale}/termsOfService`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-primary hover:underline"
@@ -791,7 +791,7 @@ export default function CreateGroupPage() {
                 ),
                 guidelines: (chunks) => (
                   <a
-                    href="https://gloo.app/guidelines"
+                    href={`/${locale}/termsOfService#acceptable-use`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-primary hover:underline"
