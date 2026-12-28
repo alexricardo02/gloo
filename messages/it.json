@@ -196,7 +196,12 @@
     "saving": "Salvataggio...",
     "error": "Qualcosa è andato storto. Riprova.",
     "skipForNow": "Salta per ora",
-    "createLater": "Puoi creare o unirti a un gruppo in qualsiasi momento dal tuo profilo."
+    "createLater": "Puoi creare o unirti a un gruppo in qualsiasi momento dal tuo profilo.",
+    "updateLocation": "Aggiorna la mia posizione",
+    "locationPending": "La tua nuova posizione verrà applicata quando salvi.",
+    "locationDenied": "Non è stato possibile ottenere la tua posizione. Controlla il permesso di localizzazione del browser e riprova.",
+    "locationUnsupported": "Il tuo browser non supporta la localizzazione.",
+    "locationRequired": "Ci serve la tua posizione per creare il tuo gruppo. Consenti l'accesso alla posizione e riprova."
   },
   "Messages": {
     "emptyDesc": "Fai match con altri gruppi nel carosello per iniziare una conversazione.",

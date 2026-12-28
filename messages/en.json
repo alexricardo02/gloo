@@ -574,9 +574,13 @@
     "photoRequiredDesc": "You must upload at least one photo of your crew to continue. Show your vibe to the community!",
     "gotIt": "Got it",
     "updateProfile": "Update Profile",
-    "locationRequired": "Location required to update group.",
+    "locationRequired": "We need your location to create your group. Allow location access and try again.",
     "skipForNow": "Skip for now",
-    "createLater": "You can create or join a group anytime from your profile."
+    "createLater": "You can create or join a group anytime from your profile.",
+    "updateLocation": "Update my location",
+    "locationPending": "Your new location will be applied when you save.",
+    "locationDenied": "We couldn't get your location. Check your browser's location permission and try again.",
+    "locationUnsupported": "Your browser doesn't support location."
   },
   "Messages": {
     "emptyDesc": "Match with other groups in the carousel to start a conversation.",

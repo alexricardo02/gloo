@@ -443,9 +443,13 @@
     "photoRequiredDesc": "Debes subir al menos una foto de tu equipo para continuar. ¡Muestra tu vibra a la comunidad!",
     "gotIt": "Entendido",
     "updateProfile": "Actualizar Perfil",
-    "locationRequired": "Ubicación requerida para actualizar el grupo.",
+    "locationRequired": "Necesitamos tu ubicación para crear tu grupo. Permite el acceso a la ubicación e inténtalo de nuevo.",
     "skipForNow": "Saltar por ahora",
-    "createLater": "Puedes crear o unirte a un grupo en cualquier momento desde tu perfil."
+    "createLater": "Puedes crear o unirte a un grupo en cualquier momento desde tu perfil.",
+    "updateLocation": "Actualizar mi ubicación",
+    "locationPending": "Tu nueva ubicación se aplicará cuando guardes.",
+    "locationDenied": "No hemos podido obtener tu ubicación. Revisa el permiso de ubicación de tu navegador e inténtalo de nuevo.",
+    "locationUnsupported": "Tu navegador no permite obtener la ubicación."
   },
   "Messages": {
     "emptyDesc": "Haz match con otros grupos en el carrusel para empezar una conversación.",

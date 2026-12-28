@@ -54,7 +54,8 @@ const ExistingPhotosSchema = z.array(z.string().max(2048)).max(50);
  *  - Photos removed by this edit are deleted from storage after the DB write.
  *
  * Location (S4): latitude/longitude are rounded to STORED_PRECISION_DECIMALS
- * on the server (lib/geo.ts). A change of the stored location is limited to
+ * on the server (lib/geo.ts). An existing group saved without coordinates
+ * keeps its stored location. A change of the stored location is limited to
  * LOCATION_CHANGE_LIMIT_PER_DAY per group (RATE_LIMITED, messageKey
  * "locationChangeLimit").
  *
@@ -199,10 +200,8 @@ export async function createGroupAction(formData: FormData, locale: string): Pro
         description,
         instagram,
         photos: finalPhotos,
-        // Geolocation is optional at profile creation time. Groups without
-        // coordinates are skipped by the discovery distance filter.
-        latitude,
-        longitude,
+        // Without submitted coordinates the stored location is not written.
+        ...(location ? { latitude, longitude } : {}),
       },
       create: {
         id: groupId,
@@ -219,6 +218,8 @@ export async function createGroupAction(formData: FormData, locale: string): Pro
         description,
         instagram,
         photos: finalPhotos,
+        // Geolocation is optional at profile creation time. Groups without
+        // coordinates are skipped by the discovery distance filter.
         latitude,
         longitude,
       },

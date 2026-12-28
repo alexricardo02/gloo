@@ -443,9 +443,13 @@
     "photoRequiredDesc": "Vous devez télécharger au moins une photo de votre groupe pour continuer. Montrez votre style à la communauté !",
     "gotIt": "Compris",
     "updateProfile": "Mettre à jour le profil",
-    "locationRequired": "Emplacement requis pour mettre à jour le groupe.",
+    "locationRequired": "Nous avons besoin de votre position pour créer votre groupe. Autorisez l'accès à la localisation et réessayez.",
     "skipForNow": "Passer pour l'instant",
-    "createLater": "Vous pouvez créer ou rejoindre un groupe à tout moment depuis votre profil."
+    "createLater": "Vous pouvez créer ou rejoindre un groupe à tout moment depuis votre profil.",
+    "updateLocation": "Mettre à jour ma position",
+    "locationPending": "Votre nouvelle position sera appliquée lors de l'enregistrement.",
+    "locationDenied": "Impossible d'obtenir votre position. Vérifiez l'autorisation de localisation de votre navigateur et réessayez.",
+    "locationUnsupported": "Votre navigateur ne prend pas en charge la localisation."
   },
   "Messages": {
     "emptyDesc": "Matchez avec d'autres groupes dans le carrousel pour commencer à discuter.",

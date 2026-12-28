@@ -52,11 +52,11 @@ async function hostWithGroup(lat: number | null = null, lon: number | null = nul
 }
 
 /** The form the preferences page submits (keeps the stored photo). */
-function form(photo: string, latitude: string, longitude: string) {
+function form(photo: string, latitude?: string, longitude?: string) {
   const data = validGroupForm();
   data.append("existingPhotos", photo);
-  data.append("latitude", latitude);
-  data.append("longitude", longitude);
+  if (latitude !== undefined) data.append("latitude", latitude);
+  if (longitude !== undefined) data.append("longitude", longitude);
   return data;
 }
 
@@ -85,6 +85,19 @@ describe("createGroupAction stores coarsened coordinates", () => {
       messageKey: "locationInvalid",
     });
     expect(await stored(h.groupId)).toEqual({ latitude: 50, longitude: 8 });
+  });
+});
+
+describe("createGroupAction without coordinates", () => {
+  it("keeps the stored location of an existing group", async () => {
+    const h = await hostWithGroup(50.11, 8.68);
+    vi.mocked(cookies).mockResolvedValue((await sessionCookiesFor(h.userId)) as never);
+
+    expect(await createGroupAction(form(h.photo), "en")).toBeUndefined();
+    expect(await stored(h.groupId)).toEqual({ latitude: 50.11, longitude: 8.68 });
+
+    expect(await createGroupAction(form(h.photo, "", ""), "en")).toBeUndefined();
+    expect(await stored(h.groupId)).toEqual({ latitude: 50.11, longitude: 8.68 });
   });
 });
 

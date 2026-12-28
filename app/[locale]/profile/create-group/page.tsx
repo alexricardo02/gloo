@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { createGroupAction, getGroupByUser } from "@/app/actions/group";
-import { Plus, X, Lock } from "lucide-react";
+import { Plus, X, Lock, MapPin } from "lucide-react";
 import {
   GROUP_LIMIT_VALUES,
   MAX_AGE,
@@ -47,6 +47,26 @@ export default function CreateGroupPage() {
   const [isEditing, setIsEditing] = useState(false);
 
   const [showPhotoAlert, setShowPhotoAlert] = useState(false);
+
+  // Editing keeps the stored location unless the user asks for an update; the
+  // new position is sent with the next save.
+  const [pendingLocation, setPendingLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [locationStatus, setLocationStatus] = useState<"idle" | "locating" | "denied" | "unsupported">("idle");
+
+  const updateLocation = () => {
+    if (!("geolocation" in navigator)) {
+      setLocationStatus("unsupported");
+      return;
+    }
+    setLocationStatus("locating");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setPendingLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+        setLocationStatus("idle");
+      },
+      () => setLocationStatus("denied"),
+    );
+  };
 
   const handleBack = () => {
     // Check if the user arrived here immediately after registration
@@ -214,61 +234,75 @@ export default function CreateGroupPage() {
       formData.append("existingPhotos", url);
     });
 
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          try {
-            formData.set("latitude", position.coords.latitude.toString());
-            formData.set("longitude", position.coords.longitude.toString());
+    formData.set("membersCount", membersCount.toString());
+    formData.set("ageMin", ageMin.toString());
+    formData.set("ageMax", ageMax.toString());
+    formData.set("searchGender", searchGender);
+    formData.set("searchAgeMin", searchAgeMin.toString());
+    formData.set("searchAgeMax", searchAgeMax.toString());
+    formData.set("maxDistance", maxDistance.toString());
+    formData.set(
+      "publicProfile",
+      formData.get("publicProfile") ? "true" : "false"
+    );
 
-            formData.set("membersCount", membersCount.toString());
-            formData.set("ageMin", ageMin.toString());
-            formData.set("ageMax", ageMax.toString());
-            formData.set("searchGender", searchGender);
-            formData.set("searchAgeMin", searchAgeMin.toString());
-            formData.set("searchAgeMax", searchAgeMax.toString());
-            formData.set("maxDistance", maxDistance.toString());
-            formData.set(
-              "publicProfile",
-              formData.get("publicProfile") ? "true" : "false"
-            );
+    formData.set("description", description);
+    formData.set("agreedToTerms", agreed ? "true" : "false");
 
-            formData.set("description", description);
-            formData.set("agreedToTerms", agreed ? "true" : "false");
-
-
-            const result = await createGroupAction(formData, locale);
-            if (result && !result.ok) {
-              alert(
-                result.messageKey === "locationChangeLimit"
-                  ? t("locationChangeLimit")
-                  : result.messageKey && tValidation.has(result.messageKey)
-                    ? tValidation(result.messageKey, GROUP_LIMIT_VALUES)
-                    : result.messageKey && tUpload.has(result.messageKey)
-                      ? tUpload(result.messageKey)
-                      : t("error"),
-              );
-              return;
-            }
-            router.push(`/${locale}/profile`);
-
-          } catch (unknownError: unknown) {
-            const err = unknownError as Error;
-            if (err?.message === "NEXT_REDIRECT") {
-              return;
-            }
-            console.error("Error processing group:", err);
-            alert(t("error"));
-          } finally {
-            setLoading(false);
-          }
-        },
-        () => {
-          setLoading(false);
-          alert("Location required to update group.");
+    const save = async (location: { latitude: number; longitude: number } | null) => {
+      try {
+        if (location) {
+          formData.set("latitude", location.latitude.toString());
+          formData.set("longitude", location.longitude.toString());
         }
-      );
+
+        const result = await createGroupAction(formData, locale);
+        if (result && !result.ok) {
+          // The new position was rejected; the next save keeps the stored one.
+          if (result.messageKey === "locationChangeLimit") setPendingLocation(null);
+          alert(
+            result.messageKey === "locationChangeLimit"
+              ? t("locationChangeLimit")
+              : result.messageKey && tValidation.has(result.messageKey)
+                ? tValidation(result.messageKey, GROUP_LIMIT_VALUES)
+                : result.messageKey && tUpload.has(result.messageKey)
+                  ? tUpload(result.messageKey)
+                  : t("error"),
+          );
+          return;
+        }
+        router.push(`/${locale}/profile`);
+
+      } catch (unknownError: unknown) {
+        const err = unknownError as Error;
+        if (err?.message === "NEXT_REDIRECT") {
+          return;
+        }
+        console.error("Error processing group:", err);
+        alert(t("error"));
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (isEditing) {
+      await save(pendingLocation);
+      return;
     }
+
+    // A new group needs the current position.
+    const locationMissing = () => {
+      setLoading(false);
+      alert(t("locationRequired"));
+    };
+    if (!("geolocation" in navigator)) {
+      locationMissing();
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => save(position.coords),
+      locationMissing,
+    );
   }
 
   const localPhotoUrls = photos.map((file) => URL.createObjectURL(file));
@@ -629,6 +663,30 @@ export default function CreateGroupPage() {
             </label>
           </div>
         </div>
+
+        {isEditing && (
+          <div className="space-y-2">
+            <button
+              type="button"
+              data-testid="update-location-btn"
+              onClick={updateLocation}
+              disabled={locationStatus === "locating"}
+              className="w-full min-h-[48px] flex items-center justify-center gap-2 bg-card border border-border rounded-[1.5rem] px-5 py-3 text-xs font-black uppercase tracking-widest text-foreground hover:bg-muted transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait"
+            >
+              <MapPin size={16} className="text-primary shrink-0" />
+              <span>{t("updateLocation")}</span>
+            </button>
+            <p className="text-[11px] text-center text-muted-foreground" aria-live="polite">
+              {locationStatus === "denied"
+                ? t("locationDenied")
+                : locationStatus === "unsupported"
+                  ? t("locationUnsupported")
+                  : pendingLocation
+                    ? t("locationPending")
+                    : null}
+            </p>
+          </div>
+        )}
 
         <div className="bg-card border border-border rounded-[2rem] p-6 space-y-6 shadow-xl">
           <div className="flex items-center gap-2">

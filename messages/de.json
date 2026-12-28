@@ -558,9 +558,13 @@
     "photoRequiredDesc": "Du musst mindestens ein Foto hochladen, um fortzufahren. Zeig der Community euren Vibe!",
     "gotIt": "Verstanden",
     "updateProfile": "Profil aktualisieren",
-    "locationRequired": "Standort erforderlich, um die Gruppe zu aktualisieren.",
+    "locationRequired": "Wir brauchen deinen Standort, um deine Gruppe zu erstellen. Erlaube den Standortzugriff und versuche es erneut.",
     "skipForNow": "Vorerst überspringen",
-    "createLater": "Du kannst jederzeit in deinem Profil eine Gruppe erstellen oder beitreten."
+    "createLater": "Du kannst jederzeit in deinem Profil eine Gruppe erstellen oder beitreten.",
+    "updateLocation": "Meinen Standort aktualisieren",
+    "locationPending": "Dein neuer Standort wird beim Speichern übernommen.",
+    "locationDenied": "Dein Standort konnte nicht ermittelt werden. Prüfe die Standortfreigabe deines Browsers und versuche es erneut.",
+    "locationUnsupported": "Dein Browser unterstützt keine Standortbestimmung."
   },
   "Messages": {
     "emptyDesc": "Matche mit anderen Gruppen im Karussell, um einen Chat zu starten.",

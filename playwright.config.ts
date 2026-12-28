@@ -89,5 +89,11 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
       testMatch: /map-moderation\.spec\.ts/,
     },
+    // Last: its user's public group would otherwise show up in the other specs' feed.
+    {
+      name: 'group-settings',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: /group-settings\.spec\.ts/,
+    },
   ],
 });
