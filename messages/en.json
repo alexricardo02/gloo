@@ -616,7 +616,7 @@
     "createGroupButton": "Create Group Profile",
     "title": "Discover",
     "radius": "Radius",
-    "kmAroundYou": "km around you",
+    "kmAroundYou": "{km} km around you",
     "modalTitle": "Search Radius"
   },
   "ForgotPassword": {

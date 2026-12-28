@@ -493,7 +493,7 @@
     "createGroupButton": "Crear Perfil de Grupo",
     "title": "Descubrir",
     "radius": "Radio",
-    "kmAroundYou": "km a tu alrededor",
+    "kmAroundYou": "{km} km a tu alrededor",
     "modalTitle": "Radio de Búsqueda"
   },
   "ForgotPassword": {

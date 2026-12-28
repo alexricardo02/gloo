@@ -610,7 +610,7 @@
     "createGroupButton": "Gruppenprofil erstellen",
     "title": "Entdecken",
     "radius": "Radius",
-    "kmAroundYou": "km um dich herum",
+    "kmAroundYou": "{km} km um dich herum",
     "modalTitle": "Suchradius"
   },
   "ForgotPassword": {

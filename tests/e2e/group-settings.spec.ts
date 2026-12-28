@@ -1,6 +1,11 @@
 import { test, expect, url } from './fixtures';
 import type { Browser, Page } from '@playwright/test';
 import { callE2eApi, freshUser, registerAndSignIn } from './helpers/auth';
+import de from '../../messages/de.json';
+import en from '../../messages/en.json';
+import es from '../../messages/es.json';
+import fr from '../../messages/fr.json';
+import it from '../../messages/it.json';
 
 /**
  * Group form and preferences. One user of its own, first without a group and
@@ -50,6 +55,43 @@ async function openEditScreen(page: Page) {
   // The stored handle shows that the group has been loaded into the form.
   await expect(page.locator('input[placeholder="@username"]').first()).toHaveValue(/settings_e2e/);
 }
+
+/**
+ * At 390 px, in every language, the title has its own row below the back and
+ * skip buttons, so it cannot run into them, and the page does not scroll
+ * sideways.
+ */
+async function expectHeaderToFit(page: Page, titleKey: 'title' | 'editGroupTitle') {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [locale, messages] of Object.entries({ de, en, es, fr, it })) {
+    await page.goto(url(locale, '/profile/create-group'));
+    await expect(page.locator('h1')).toHaveText(messages.CreateGroup[titleKey]);
+    await expect(page.getByTestId('skip-create-group-btn')).toBeVisible();
+
+    const problems = await page.evaluate(() => {
+      // The box of the text itself, which can be wider than its element.
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector('h1')!);
+      const title = range.getBoundingClientRect();
+      const found: string[] = [];
+      for (const selector of ['button[aria-label="Back"]', '[data-testid="skip-create-group-btn"]']) {
+        const box = document.querySelector(selector)!.getBoundingClientRect();
+        if (title.top < box.bottom) found.push(`title is not below ${selector}`);
+        if (box.right > window.innerWidth) found.push(`${selector} is off screen`);
+      }
+      if (title.right > window.innerWidth) found.push('title is off screen');
+      if (document.documentElement.scrollWidth > window.innerWidth) found.push('horizontal scroll');
+      return found;
+    });
+    expect.soft(problems, locale).toEqual([]);
+  }
+}
+
+test('the title of the create screen fits next to back and skip', async ({ browser }) => {
+  const page = await signedInPage(browser);
+  await expectHeaderToFit(page, 'title');
+  await page.context().close();
+});
 
 test('creating a group without geolocation support ends the saving state with a message', async ({ browser }) => {
   const page = await signedInPage(browser);
@@ -165,5 +207,11 @@ test('a failed save of the preferences is not reported as success', async ({ bro
   // Longer than the redirect delay after a successful save.
   await page.waitForTimeout(1500);
   await expect(page).toHaveURL(/\/en\/profile\/preferences/);
+  await page.context().close();
+});
+
+test('the title of the edit screen fits next to back and skip', async ({ browser }) => {
+  const page = await signedInPage(browser);
+  await expectHeaderToFit(page, 'editGroupTitle');
   await page.context().close();
 });

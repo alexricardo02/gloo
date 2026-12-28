@@ -325,41 +325,43 @@ export default function CreateGroupPage() {
 
   return (
     <div className="min-h-screen bg-black text-white font-sans pb-20">
-      <div className="px-6 pt-12 pb-6 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="p-2 bg-white/5 rounded-full text-gray-400 hover:text-white transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
-          aria-label="Back"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={2.5}
-            stroke="currentColor"
-            className="w-6 h-6"
+      <div className="px-6 pt-12 pb-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="p-2 bg-white/5 rounded-full text-gray-400 hover:text-white transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+            aria-label="Back"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M15.75 19.5L8.25 12l7.5-7.5"
-            />
-          </svg>
-        </button>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={2.5}
+              stroke="currentColor"
+              className="w-6 h-6"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M15.75 19.5L8.25 12l7.5-7.5"
+              />
+            </svg>
+          </button>
+
+          <Link
+            href={`/${locale}/search-groups`}
+            data-testid="skip-create-group-btn"
+            className="min-h-[44px] px-3.5 py-2 text-xs font-bold text-gray-400 hover:text-white transition-colors flex items-center gap-1.5 rounded-full bg-white/5 hover:bg-white/10 cursor-pointer"
+          >
+            <span>{t("skipForNow")}</span>
+            <X className="w-3.5 h-3.5" />
+          </Link>
+        </div>
 
         <h1 className="text-xl font-black uppercase tracking-tight">
           {isEditing ? t("editGroupTitle") : t("title")}
         </h1>
-
-        <Link
-          href={`/${locale}/search-groups`}
-          data-testid="skip-create-group-btn"
-          className="min-h-[44px] px-3.5 py-2 text-xs font-bold text-gray-400 hover:text-white transition-colors flex items-center gap-1.5 rounded-full bg-white/5 hover:bg-white/10 cursor-pointer"
-        >
-          <span>{t("skipForNow")}</span>
-          <X className="w-3.5 h-3.5" />
-        </Link>
       </div>
 
       <form onSubmit={onSubmit} className="px-6 space-y-8" data-testid="create-group-form">

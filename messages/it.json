@@ -302,7 +302,7 @@
     "createGroupButton": "Crea Profilo di Gruppo",
     "title": "Scopri",
     "radius": "Raggio",
-    "kmAroundYou": "km intorno a te",
+    "kmAroundYou": "{km} km intorno a te",
     "modalTitle": "Raggio di ricerca"
   },
   "ForgotPassword": {
