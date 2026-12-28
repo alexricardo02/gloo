@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { MAX_DISTANCE_KM, MIN_DISTANCE_KM } from "@/lib/groupLimits";
 
 /**
  * Geo helpers for discovery and the "liked me" view (Pack 6: S4, B1).
@@ -22,8 +23,7 @@ export const EARTH_RADIUS_KM = 6371;
 export const STORED_PRECISION_DECIMALS = 2;
 
 /** Server-side clamp of the requested search radius (km). */
-export const MIN_DISTANCE_KM = 1;
-export const MAX_DISTANCE_KM = 50;
+export { MIN_DISTANCE_KM, MAX_DISTANCE_KM };
 
 /** LOCATION_CHANGE_LIMIT_PER_DAY, per group; 0 disables the limit. */
 export const LOCATION_CHANGE_LIMIT_PER_DAY = 10;

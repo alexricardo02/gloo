@@ -4,14 +4,27 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { createGroupAction, getGroupByUser } from "@/app/actions/group";
-import { Plus, X, Lock } from "lucide-react";
+import { createGroupAction, loadOwnGroup } from "@/app/actions/group";
+import { Plus, X, Lock, MapPin } from "lucide-react";
+import {
+  GROUP_LIMIT_VALUES,
+  MAX_AGE,
+  MAX_DESCRIPTION_LENGTH,
+  MAX_DISTANCE_KM,
+  MAX_GROUP_PHOTOS,
+  MAX_INSTAGRAM_HANDLES,
+  MAX_MEMBERS,
+  MIN_AGE,
+  MIN_DISTANCE_KM,
+  MIN_MEMBERS,
+} from "@/lib/groupLimits";
 
 export default function CreateGroupPage() {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations("CreateGroup");
   const tUpload = useTranslations("ImageUpload");
+  const tValidation = useTranslations("GroupValidation");
   const searchParams = useSearchParams();
 
   const [membersCount, setMembersCount] = useState(4);
@@ -25,6 +38,7 @@ export default function CreateGroupPage() {
   const [searchAgeMax, setSearchAgeMax] = useState(35);
   const [maxDistance, setMaxDistance] = useState(10);
 
+  const [publicProfile, setPublicProfile] = useState(true);
   const [description, setDescription] = useState("");
   const [agreed, setAgreed] = useState(false);
 
@@ -32,8 +46,33 @@ export default function CreateGroupPage() {
   const [photos, setPhotos] = useState<File[]>([]);
   const [existingPhotos, setExistingPhotos] = useState<string[]>([]);
   const [isEditing, setIsEditing] = useState(false);
+  // Saving is only possible once the stored group (or its absence) is known.
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "failed">("loading");
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   const [showPhotoAlert, setShowPhotoAlert] = useState(false);
+
+  // Editing keeps the stored location unless the user asks for an update; the
+  // new position is sent with the next save.
+  const [pendingLocation, setPendingLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [locationStatus, setLocationStatus] = useState<"idle" | "locating" | "denied" | "unsupported">("idle");
+
+  const updateLocation = () => {
+    if (!("geolocation" in navigator)) {
+      setLocationStatus("unsupported");
+      return;
+    }
+    setLocationStatus("locating");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setPendingLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+        setLocationStatus("idle");
+      },
+      // A timeout ends here too.
+      () => setLocationStatus("denied"),
+      { timeout: 15_000 },
+    );
+  };
 
   const handleBack = () => {
     // Check if the user arrived here immediately after registration
@@ -103,7 +142,7 @@ export default function CreateGroupPage() {
     if (!e.target.files) return;
 
     const selectedFiles = Array.from(e.target.files);
-    const availableSlots = 6 - (existingPhotos.length + photos.length);
+    const availableSlots = MAX_GROUP_PHOTOS - (existingPhotos.length + photos.length);
     if (availableSlots <= 0) return;
 
     const filesToProcess = selectedFiles.slice(0, availableSlots);
@@ -128,12 +167,19 @@ export default function CreateGroupPage() {
         searchAgeMin?: number;
         searchAgeMax?: number;
         maxDistance?: number;
+        publicProfile?: boolean;
         description?: string;
         instagram?: string[];
         photos?: string[];
       } | null;
 
-      const existingGroup = (await getGroupByUser()) as SavedGroupData;
+      // A rejected call (network) is a failed load too.
+      const result = await loadOwnGroup().catch(() => null);
+      if (!result?.ok) {
+        setLoadState("failed");
+        return;
+      }
+      const existingGroup = result.data as SavedGroupData;
       if (existingGroup) {
         setIsEditing(true);
         setMembersCount(existingGroup.membersCount ?? 4);
@@ -144,6 +190,7 @@ export default function CreateGroupPage() {
         setSearchAgeMin(existingGroup.searchAgeMin ?? 18);
         setSearchAgeMax(existingGroup.searchAgeMax ?? 35);
         setMaxDistance(existingGroup.maxDistance ?? 10);
+        setPublicProfile(existingGroup.publicProfile ?? true);
         setDescription(existingGroup.description || "");
         if (existingGroup.instagram && existingGroup.instagram.length > 0) {
           setInstagramLinks(existingGroup.instagram);
@@ -153,9 +200,15 @@ export default function CreateGroupPage() {
         }
         setAgreed(true); // Since they already agreed before
       }
+      setLoadState("ready");
     }
     loadData();
-  }, []);
+  }, [loadAttempt]);
+
+  const retryLoad = () => {
+    setLoadState("loading");
+    setLoadAttempt((attempt) => attempt + 1);
+  };
 
 
 
@@ -179,7 +232,8 @@ export default function CreateGroupPage() {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (loading) return;
+    // A save now would drop the position the user just asked for.
+    if (loading || loadState !== "ready" || locationStatus === "locating") return;
 
     if (photos.length === 0 && existingPhotos.length === 0) {
       setShowPhotoAlert(true);
@@ -201,59 +255,72 @@ export default function CreateGroupPage() {
       formData.append("existingPhotos", url);
     });
 
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          try {
-            formData.append("latitude", position.coords.latitude.toString());
-            formData.append("longitude", position.coords.longitude.toString());
+    formData.set("membersCount", membersCount.toString());
+    formData.set("ageMin", ageMin.toString());
+    formData.set("ageMax", ageMax.toString());
+    formData.set("searchGender", searchGender);
+    formData.set("searchAgeMin", searchAgeMin.toString());
+    formData.set("searchAgeMax", searchAgeMax.toString());
+    formData.set("maxDistance", maxDistance.toString());
+    formData.set("publicProfile", publicProfile ? "true" : "false");
 
-            formData.append("membersCount", membersCount.toString());
-            formData.append("ageMin", ageMin.toString());
-            formData.append("ageMax", ageMax.toString());
-            formData.append("searchGender", searchGender);
-            formData.append("searchAgeMin", searchAgeMin.toString());
-            formData.append("searchAgeMax", searchAgeMax.toString());
-            formData.append("maxDistance", maxDistance.toString());
-            formData.append(
-              "publicProfile",
-              formData.get("publicProfile") ? "true" : "false"
-            );
+    formData.set("description", description);
+    formData.set("agreedToTerms", agreed ? "true" : "false");
 
-            formData.append("description", description.trim());
-            formData.append("agreedToTerms", agreed ? "true" : "false");
-
-
-            const result = await createGroupAction(formData, locale);
-            if (result && !result.ok) {
-              alert(
-                result.messageKey === "locationChangeLimit"
-                  ? t("locationChangeLimit")
-                  : result.messageKey && tUpload.has(result.messageKey)
-                    ? tUpload(result.messageKey)
-                    : t("error"),
-              );
-              return;
-            }
-            router.push(`/${locale}/profile`);
-
-          } catch (unknownError: unknown) {
-            const err = unknownError as Error;
-            if (err?.message === "NEXT_REDIRECT") {
-              return;
-            }
-            console.error("Error processing group:", err);
-            alert(t("error"));
-          } finally {
-            setLoading(false);
-          }
-        },
-        () => {
-          setLoading(false);
-          alert("Location required to update group.");
+    const save = async (location: { latitude: number; longitude: number } | null) => {
+      try {
+        if (location) {
+          formData.set("latitude", location.latitude.toString());
+          formData.set("longitude", location.longitude.toString());
         }
-      );
+
+        const result = await createGroupAction(formData, locale);
+        if (result && !result.ok) {
+          // The new position was rejected; the next save keeps the stored one.
+          if (result.messageKey === "locationChangeLimit") setPendingLocation(null);
+          alert(
+            result.messageKey === "locationChangeLimit"
+              ? t("locationChangeLimit")
+              : result.messageKey && tValidation.has(result.messageKey)
+                ? tValidation(result.messageKey, GROUP_LIMIT_VALUES)
+                : result.messageKey && tUpload.has(result.messageKey)
+                  ? tUpload(result.messageKey)
+                  : t("error"),
+          );
+          return;
+        }
+        router.push(`/${locale}/profile`);
+
+      } catch (unknownError: unknown) {
+        const err = unknownError as Error;
+        if (err?.message === "NEXT_REDIRECT") {
+          return;
+        }
+        console.error("Error processing group:", err);
+        alert(t("error"));
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (isEditing) {
+      await save(pendingLocation);
+      return;
     }
+
+    // A new group needs the current position.
+    const locationMissing = () => {
+      setLoading(false);
+      alert(t("locationRequired"));
+    };
+    if (!("geolocation" in navigator)) {
+      locationMissing();
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => save(position.coords),
+      locationMissing,
+    );
   }
 
   const localPhotoUrls = photos.map((file) => URL.createObjectURL(file));
@@ -261,41 +328,43 @@ export default function CreateGroupPage() {
 
   return (
     <div className="min-h-screen bg-black text-white font-sans pb-20">
-      <div className="px-6 pt-12 pb-6 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="p-2 bg-white/5 rounded-full text-gray-400 hover:text-white transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
-          aria-label="Back"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={2.5}
-            stroke="currentColor"
-            className="w-6 h-6"
+      <div className="px-6 pt-12 pb-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="p-2 bg-white/5 rounded-full text-gray-400 hover:text-white transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+            aria-label="Back"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M15.75 19.5L8.25 12l7.5-7.5"
-            />
-          </svg>
-        </button>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={2.5}
+              stroke="currentColor"
+              className="w-6 h-6"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M15.75 19.5L8.25 12l7.5-7.5"
+              />
+            </svg>
+          </button>
+
+          <Link
+            href={`/${locale}/search-groups`}
+            data-testid="skip-create-group-btn"
+            className="min-h-[44px] px-3.5 py-2 text-xs font-bold text-gray-400 hover:text-white transition-colors flex items-center gap-1.5 rounded-full bg-white/5 hover:bg-white/10 cursor-pointer"
+          >
+            <span>{t("skipForNow")}</span>
+            <X className="w-3.5 h-3.5" />
+          </Link>
+        </div>
 
         <h1 className="text-xl font-black uppercase tracking-tight">
           {isEditing ? t("editGroupTitle") : t("title")}
         </h1>
-
-        <Link
-          href={`/${locale}/search-groups`}
-          data-testid="skip-create-group-btn"
-          className="min-h-[44px] px-3.5 py-2 text-xs font-bold text-gray-400 hover:text-white transition-colors flex items-center gap-1.5 rounded-full bg-white/5 hover:bg-white/10 cursor-pointer"
-        >
-          <span>{t("skipForNow")}</span>
-          <X className="w-3.5 h-3.5" />
-        </Link>
       </div>
 
       <form onSubmit={onSubmit} className="px-6 space-y-8" data-testid="create-group-form">
@@ -316,11 +385,11 @@ export default function CreateGroupPage() {
             multiple
             className="hidden"
             onChange={handleFileChange}
-            disabled={displayPhotos.length >= 6}
+            disabled={displayPhotos.length >= MAX_GROUP_PHOTOS}
           />
 
           <div className="grid grid-cols-3 gap-3">
-            {Array.from({ length: 6 }).map((_, index) => {
+            {Array.from({ length: MAX_GROUP_PHOTOS }).map((_, index) => {
               const currentPhoto = displayPhotos[index];
 
               if (currentPhoto) {
@@ -384,7 +453,8 @@ export default function CreateGroupPage() {
             <div className="flex items-center gap-3 bg-background border border-border p-1.5 rounded-full">
               <button
                 type="button"
-                onClick={() => setMembersCount(Math.max(1, membersCount - 1))}
+                // A stored value above the cap drops to it, so old groups can be saved.
+                onClick={() => setMembersCount(Math.max(MIN_MEMBERS, Math.min(MAX_MEMBERS, membersCount - 1)))}
                 aria-label="Decrease members"
                 className="w-11 h-11 bg-primary/15 text-primary rounded-full 
                            flex items-center justify-center font-black hover:bg-primary/25 text-lg cursor-pointer transition-colors"
@@ -399,10 +469,12 @@ export default function CreateGroupPage() {
               <button
                 type="button"
                 onClick={() => setMembersCount(membersCount + 1)}
+                disabled={membersCount >= MAX_MEMBERS}
                 aria-label="Increase members"
                 className="w-11 h-11 bg-primary text-on-primary rounded-full 
                            flex items-center justify-center font-black 
-                           shadow-md hover:opacity-90 text-lg cursor-pointer transition-opacity"
+                           shadow-md hover:opacity-90 text-lg cursor-pointer transition-opacity
+                           disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 +
               </button>
@@ -453,16 +525,16 @@ export default function CreateGroupPage() {
               <div
                 className="absolute h-1 bg-primary rounded-lg"
                 style={{
-                  left: `${((ageMin - 18) / 32) * 100}%`,
-                  right: `${100 - ((ageMax - 18) / 32) * 100}%`
+                  left: `${((ageMin - MIN_AGE) / (MAX_AGE - MIN_AGE)) * 100}%`,
+                  right: `${100 - ((ageMax - MIN_AGE) / (MAX_AGE - MIN_AGE)) * 100}%`
                 }}
               ></div>
 
               <input
                 type="range"
                 name="ageMin"
-                min="18"
-                max="50"
+                min={MIN_AGE}
+                max={MAX_AGE}
                 value={ageMin}
                 onChange={(e) => setAgeMin(Math.min(Number(e.target.value), ageMax - 1))}
                 className="absolute w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:border-none"
@@ -471,8 +543,8 @@ export default function CreateGroupPage() {
               <input
                 type="range"
                 name="ageMax"
-                min="18"
-                max="50"
+                min={MIN_AGE}
+                max={MAX_AGE}
                 value={ageMax}
                 onChange={(e) => setAgeMax(Math.max(Number(e.target.value), ageMin + 1))}
                 className="absolute w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:border-none"
@@ -538,16 +610,16 @@ export default function CreateGroupPage() {
               <div
                 className="absolute h-1 bg-secondary rounded-lg"
                 style={{
-                  left: `${((searchAgeMin - 18) / 32) * 100}%`,
-                  right: `${100 - ((searchAgeMax - 18) / 32) * 100}%`
+                  left: `${((searchAgeMin - MIN_AGE) / (MAX_AGE - MIN_AGE)) * 100}%`,
+                  right: `${100 - ((searchAgeMax - MIN_AGE) / (MAX_AGE - MIN_AGE)) * 100}%`
                 }}
               ></div>
 
               <input
                 type="range"
                 name="searchAgeMin"
-                min="18"
-                max="50"
+                min={MIN_AGE}
+                max={MAX_AGE}
                 value={searchAgeMin}
                 onChange={(e) => setSearchAgeMin(Math.min(Number(e.target.value), searchAgeMax - 1))}
                 className="absolute w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-secondary [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-secondary [&::-moz-range-thumb]:border-none"
@@ -556,8 +628,8 @@ export default function CreateGroupPage() {
               <input
                 type="range"
                 name="searchAgeMax"
-                min="18"
-                max="50"
+                min={MIN_AGE}
+                max={MAX_AGE}
                 value={searchAgeMax}
                 onChange={(e) => setSearchAgeMax(Math.max(Number(e.target.value), searchAgeMin + 1))}
                 className="absolute w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-secondary [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-secondary [&::-moz-range-thumb]:border-none"
@@ -576,8 +648,8 @@ export default function CreateGroupPage() {
             <input
               type="range"
               name="maxDistance"
-              min="1"
-              max="50"
+              min={MIN_DISTANCE_KM}
+              max={MAX_DISTANCE_KM}
               value={maxDistance}
               onChange={(e) => setMaxDistance(Number(e.target.value))}
               className="w-full accent-secondary h-1 bg-muted rounded-lg appearance-none cursor-pointer"
@@ -600,7 +672,8 @@ export default function CreateGroupPage() {
                 type="checkbox"
                 name="publicProfile"
                 className="sr-only peer"
-                defaultChecked
+                checked={publicProfile}
+                onChange={(e) => setPublicProfile(e.target.checked)}
               />
               <div
                 className="w-10 h-5 bg-muted rounded-full peer-checked:bg-primary 
@@ -611,6 +684,30 @@ export default function CreateGroupPage() {
             </label>
           </div>
         </div>
+
+        {isEditing && (
+          <div className="space-y-2">
+            <button
+              type="button"
+              data-testid="update-location-btn"
+              onClick={updateLocation}
+              disabled={locationStatus === "locating"}
+              className="w-full min-h-[48px] flex items-center justify-center gap-2 bg-card border border-border rounded-[1.5rem] px-5 py-3 text-xs font-black uppercase tracking-widest text-foreground hover:bg-muted transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait"
+            >
+              <MapPin size={16} className="text-primary shrink-0" />
+              <span>{t("updateLocation")}</span>
+            </button>
+            <p className="text-[11px] text-center text-muted-foreground" aria-live="polite">
+              {locationStatus === "denied"
+                ? t("locationDenied")
+                : locationStatus === "unsupported"
+                  ? t("locationUnsupported")
+                  : pendingLocation
+                    ? t("locationPending")
+                    : null}
+            </p>
+          </div>
+        )}
 
         <div className="bg-card border border-border rounded-[2rem] p-6 space-y-6 shadow-xl">
           <div className="flex items-center gap-2">
@@ -648,7 +745,8 @@ export default function CreateGroupPage() {
           <button
             type="button"
             onClick={addInstagram}
-            className="w-full bg-[#FF55A5]/20 text-[#FF55A5] font-bold py-3 rounded-xl hover:bg-[#FF55A5]/30 transition"
+            disabled={instagramLinks.length >= MAX_INSTAGRAM_HANDLES}
+            className="w-full bg-[#FF55A5]/20 text-[#FF55A5] font-bold py-3 rounded-xl hover:bg-[#FF55A5]/30 transition disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {t("addInstagram")}
           </button>
@@ -662,14 +760,14 @@ export default function CreateGroupPage() {
           <div className="relative">
             <textarea
               name="description"
-              maxLength={200}
+              maxLength={MAX_DESCRIPTION_LENGTH}
               placeholder={t("descriptionPlaceholder")}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full bg-card border border-border rounded-[1.5rem] p-5 text-sm text-foreground placeholder:text-muted-foreground/50 h-32 focus:outline-none focus:border-primary transition-all"
             />
             <span className="absolute bottom-3 right-5 text-[10px] text-muted-foreground">
-              {description.length}/200
+              {description.length}/{MAX_DESCRIPTION_LENGTH}
             </span>
           </div>
         </div>
@@ -680,6 +778,7 @@ export default function CreateGroupPage() {
               type="checkbox"
               checked={agreed}
               onChange={(e) => setAgreed(e.target.checked)}
+              disabled={loadState !== "ready"}
               className="mt-1 accent-primary cursor-pointer"
             />
 
@@ -687,7 +786,7 @@ export default function CreateGroupPage() {
               {t.rich("termsText", {
                 terms: (chunks) => (
                   <a
-                    href="https://gloo.app/terms"
+                    href={`/${locale}/termsOfService`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-primary hover:underline"
@@ -697,7 +796,7 @@ export default function CreateGroupPage() {
                 ),
                 guidelines: (chunks) => (
                   <a
-                    href="https://gloo.app/guidelines"
+                    href={`/${locale}/termsOfService#acceptable-use`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-primary hover:underline"
@@ -709,21 +808,36 @@ export default function CreateGroupPage() {
             </p>
           </div>
 
-          <button
-            type="submit"
-            data-testid="create-group-submit"
-            disabled={!agreed || loading}
-            className={`w-full font-black py-5 rounded-[1.5rem] text-sm uppercase tracking-[0.2em] transition-all min-h-[48px] ${agreed
-                ? "bg-accent text-on-accent hover:opacity-90 active:scale-[0.99] shadow-lg shadow-accent/20 cursor-pointer"
-                : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
-              }`}
-          >
-            {loading
-              ? t("saving")
-              : isEditing
-                ? t("updateProfile")
-                : t("createGroupButton")}
-          </button>
+          {loadState === "failed" ? (
+            <div role="alert" className="text-center space-y-3">
+              <p className="text-xs text-muted-foreground">{t("loadError")}</p>
+              <button
+                type="button"
+                data-testid="load-retry-btn"
+                onClick={retryLoad}
+                className="w-full min-h-[48px] bg-muted text-foreground font-black py-4 rounded-[1.5rem] text-xs uppercase tracking-[0.2em] cursor-pointer hover:bg-muted/80"
+              >
+                {t("retry")}
+              </button>
+            </div>
+          ) : (
+            <button
+              type="submit"
+              data-testid="create-group-submit"
+              disabled={!agreed || loading || loadState !== "ready" || locationStatus === "locating"}
+              aria-busy={loadState === "loading"}
+              className={`w-full font-black py-5 rounded-[1.5rem] text-sm uppercase tracking-[0.2em] transition-all min-h-[48px] ${agreed && locationStatus !== "locating"
+                  ? "bg-accent text-on-accent hover:opacity-90 active:scale-[0.99] shadow-lg shadow-accent/20 cursor-pointer"
+                  : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
+                }`}
+            >
+              {loading
+                ? t("saving")
+                : isEditing
+                  ? t("updateProfile")
+                  : t("createGroupButton")}
+            </button>
+          )}
 
           {!isEditing && (
             <div className="text-center pt-2">

@@ -180,7 +180,7 @@ export default function PrePartyPage() {
       
       <PageHeader
         title={t("title") || "Discover"}
-        subtitle={`${isReady ? `${distance} km` : "— km"} ${t("kmAroundYou")}`}
+        subtitle={t("kmAroundYou", { km: isReady ? distance : "—" })}
         actions={
           <button
             onClick={openDistanceModal}

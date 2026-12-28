@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { getGroupByUser, createGroupAction, deleteGroupAction } from '@/app/actions/group';
+import { getGroupByUser, loadOwnGroup, createGroupAction, updatePreferencesAction, deleteGroupAction } from '@/app/actions/group';
 import { prisma } from '@/lib/prisma';
 import { getOptionalUserId, requireUserId, UnauthorizedError } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import { remove, removePrefix, upload } from '@/lib/storage';
 import { processImage } from '@/lib/imageProcessing';
+import { validGroupForm } from '../helpers/groupForm';
 
 //  MOCKS
 vi.mock('@/lib/prisma', () => ({
@@ -12,6 +13,7 @@ vi.mock('@/lib/prisma', () => ({
     group: {
       findUnique: vi.fn(),
       upsert: vi.fn(),
+      updateMany: vi.fn(),
       delete: vi.fn(),
     },
   },
@@ -153,6 +155,29 @@ describe('Group Server Actions (Unit Tests)', () => {
     });
   });
 
+  describe('loadOwnGroup', () => {
+    it('should report a database error as a failure, not as "no group"', async () => {
+      asUser('user-123');
+      vi.mocked(prisma.group.findUnique).mockRejectedValueOnce(new Error('db down'));
+
+      await expect(loadOwnGroup()).resolves.toEqual({ ok: false, code: 'INTERNAL' });
+    });
+
+    it('should report a missing group as a successful load of null', async () => {
+      asUser('user-123');
+      vi.mocked(prisma.group.findUnique).mockResolvedValueOnce(null);
+
+      await expect(loadOwnGroup()).resolves.toEqual({ ok: true, data: null });
+    });
+
+    it('should report a missing session as UNAUTHORIZED, not as "no group"', async () => {
+      asUser(null);
+
+      await expect(loadOwnGroup()).resolves.toEqual({ ok: false, code: 'UNAUTHORIZED' });
+      expect(prisma.group.findUnique).not.toHaveBeenCalled();
+    });
+  });
+
   // 2. CREATE / UPDATE GROUP ACTION TESTS
 
   describe('createGroupAction', () => {
@@ -167,38 +192,19 @@ describe('Group Server Actions (Unit Tests)', () => {
       expect(upload).not.toHaveBeenCalled();
     });
 
-    it('should upsert the group with default values if formData is mostly empty', async () => {
+    it('should reject a mostly empty formData instead of saving default values', async () => {
       asUser('user-123');
-      storedGroup([KEY_A]);
 
       const formData = new FormData();
       formData.append('existingPhotos', url(KEY_A));
 
-      await createGroupAction(formData, 'en');
-
-      expect(prisma.group.upsert).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { userId: 'user-123' },
-          update: expect.objectContaining({
-            membersCount: 1,
-            gender: 'MIXED',
-            ageMin: 18,
-            ageMax: 30,
-            searchGender: 'MIXED',
-            searchAgeMin: 18,
-            searchAgeMax: 35,
-            maxDistance: 10,
-            publicProfile: false,
-            description: '',
-            latitude: null,
-            longitude: null,
-            instagram: [],
-            photos: [KEY_A]
-          }),
-        })
-      );
-
-      expect(redirect).toHaveBeenCalledWith('/en/search-groups');
+      await expect(createGroupAction(formData, 'en')).resolves.toEqual({
+        ok: false,
+        code: 'VALIDATION',
+        messageKey: 'membersInvalid',
+      });
+      expect(prisma.group.upsert).not.toHaveBeenCalled();
+      expect(redirect).not.toHaveBeenCalled();
     });
 
     it('should correctly parse and save all provided form data', async () => {
@@ -254,7 +260,7 @@ describe('Group Server Actions (Unit Tests)', () => {
       asUser('user-123');
       storedGroup([]);
 
-      const formData = new FormData();
+      const formData = validGroupForm();
       formData.append('photos', jpegFile());
 
       await createGroupAction(formData, 'en');
@@ -273,7 +279,7 @@ describe('Group Server Actions (Unit Tests)', () => {
       asUser('user-123');
       vi.mocked(prisma.group.findUnique).mockResolvedValueOnce(null);
 
-      const formData = new FormData();
+      const formData = validGroupForm();
       formData.append('photos', jpegFile());
 
       await createGroupAction(formData, 'en');
@@ -288,7 +294,7 @@ describe('Group Server Actions (Unit Tests)', () => {
       asUser('user-123');
       storedGroup([KEY_A]);
 
-      const formData = new FormData();
+      const formData = validGroupForm();
       formData.append('existingPhotos', url(KEY_A));
       formData.append('photos', new File([''], 'empty.png', { type: 'image/png' }));
 
@@ -302,7 +308,7 @@ describe('Group Server Actions (Unit Tests)', () => {
       asUser('user-123');
       storedGroup([]);
 
-      await expect(createGroupAction(new FormData(), 'en')).resolves.toEqual({
+      await expect(createGroupAction(validGroupForm(), 'en')).resolves.toEqual({
         ok: false,
         code: 'VALIDATION',
         messageKey: 'photoRequired',
@@ -314,7 +320,7 @@ describe('Group Server Actions (Unit Tests)', () => {
       asUser('user-123');
       storedGroup([KEY_A, KEY_B]);
 
-      const formData = new FormData();
+      const formData = validGroupForm();
       formData.append('existingPhotos', url(KEY_A));
       formData.append('existingPhotos', url(KEY_B));
       for (let i = 0; i < 5; i++) formData.append('photos', jpegFile(`p${i}.jpg`));
@@ -331,7 +337,7 @@ describe('Group Server Actions (Unit Tests)', () => {
       asUser('user-123');
       storedGroup([KEY_A]);
 
-      const formData = new FormData();
+      const formData = validGroupForm();
       formData.append('existingPhotos', url(KEY_A));
       formData.append('photos', heicFile());
 
@@ -349,7 +355,7 @@ describe('Group Server Actions (Unit Tests)', () => {
       asUser('user-123');
       storedGroup([KEY_A]);
 
-      const formData = new FormData();
+      const formData = validGroupForm();
       formData.append('existingPhotos', url(KEY_A));
       formData.append('existingPhotos', url(FOREIGN_KEY)); // another group's photo (URL)
       formData.append('existingPhotos', FOREIGN_KEY); // ... and as a raw key
@@ -366,7 +372,7 @@ describe('Group Server Actions (Unit Tests)', () => {
       asUser('user-b');
       storedGroup([`groups/${OTHER_GROUP}/44444444-4444-4444-8444-444444444444.webp`], OTHER_GROUP);
 
-      const formData = new FormData();
+      const formData = validGroupForm();
       formData.append('existingPhotos', url(KEY_A));
       formData.append('existingPhotos', url(KEY_B));
 
@@ -386,7 +392,7 @@ describe('Group Server Actions (Unit Tests)', () => {
       asUser('user-123');
       storedGroup([KEY_A, KEY_B]);
 
-      const formData = new FormData();
+      const formData = validGroupForm();
       formData.append('existingPhotos', url(KEY_A)); // KEY_B removed ...
       formData.append('photos', jpegFile()); // ... and replaced by a new photo
 
@@ -405,7 +411,7 @@ describe('Group Server Actions (Unit Tests)', () => {
       asUser('user-123');
       storedGroup([KEY_A, FOREIGN_KEY, 'groups/user-999-group-legacy.jpg', 'groups/user-123-group-legacy.jpg']);
 
-      const formData = new FormData();
+      const formData = validGroupForm();
       formData.append('existingPhotos', url(KEY_A));
 
       await createGroupAction(formData, 'en');
@@ -420,7 +426,7 @@ describe('Group Server Actions (Unit Tests)', () => {
       storedGroup([KEY_A, KEY_B]);
       vi.mocked(remove).mockRejectedValueOnce(new Error('storage down'));
 
-      const formData = new FormData();
+      const formData = validGroupForm();
       formData.append('existingPhotos', url(KEY_A));
 
       await createGroupAction(formData, 'en');
@@ -434,7 +440,7 @@ describe('Group Server Actions (Unit Tests)', () => {
       storedGroup([]);
       vi.mocked(upload).mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('network'));
 
-      const formData = new FormData();
+      const formData = validGroupForm();
       formData.append('photos', jpegFile('a.jpg'));
       formData.append('photos', jpegFile('b.jpg'));
 
@@ -450,7 +456,7 @@ describe('Group Server Actions (Unit Tests)', () => {
       storedGroup([KEY_A]);
       vi.mocked(prisma.group.upsert).mockRejectedValueOnce(new Error('db down'));
 
-      const formData = new FormData();
+      const formData = validGroupForm();
       formData.append('existingPhotos', url(KEY_A));
       formData.append('photos', jpegFile());
 
@@ -459,6 +465,44 @@ describe('Group Server Actions (Unit Tests)', () => {
       expect(result).toEqual({ ok: false, code: 'INTERNAL' });
       expect(remove).toHaveBeenCalledWith([vi.mocked(upload).mock.calls[0][0]]);
       expect(remove).not.toHaveBeenCalledWith(expect.arrayContaining([KEY_A]));
+    });
+  });
+
+  describe('updatePreferencesAction', () => {
+    const preferences = (overrides: Record<string, string> = {}) =>
+      createFormData({ searchGender: 'MALE', searchAgeMin: '20', searchAgeMax: '30', maxDistance: '15', ...overrides });
+
+    it('should reject callers without a session', async () => {
+      asUser(null);
+      await expect(updatePreferencesAction(preferences())).resolves.toEqual({ ok: false, code: 'UNAUTHORIZED' });
+      expect(prisma.group.updateMany).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      [{ searchGender: 'OTHER' }, 'searchGenderInvalid'],
+      [{ searchAgeMin: '5' }, 'searchAgeInvalid'],
+      [{ searchAgeMin: '30', searchAgeMax: '20' }, 'searchAgeOrder'],
+      [{ maxDistance: '99999' }, 'distanceInvalid'],
+    ])('should reject %o and write nothing', async (overrides, messageKey) => {
+      asUser('user-123');
+      await expect(updatePreferencesAction(preferences(overrides))).resolves.toEqual({
+        ok: false,
+        code: 'VALIDATION',
+        messageKey,
+      });
+      expect(prisma.group.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('should report NOT_FOUND without a group', async () => {
+      asUser('user-123');
+      vi.mocked(prisma.group.updateMany).mockResolvedValueOnce({ count: 0 });
+      await expect(updatePreferencesAction(preferences())).resolves.toEqual({ ok: false, code: 'NOT_FOUND' });
+    });
+
+    it('should report a database error as INTERNAL', async () => {
+      asUser('user-123');
+      vi.mocked(prisma.group.updateMany).mockRejectedValueOnce(new Error('db down'));
+      await expect(updatePreferencesAction(preferences())).resolves.toEqual({ ok: false, code: 'INTERNAL' });
     });
   });
 

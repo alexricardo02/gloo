@@ -88,7 +88,10 @@
     "tooManyAttemptsError": "Troppi tentativi. Attendi qualche minuto e riprova.",
     "passwordTooLongError": "La password è troppo lunga (massimo 72 byte; alcuni caratteri speciali contano più di uno).",
     "dobInvalidError": "Inserisci una data di nascita valida.",
-    "invalidEmailError": "Inserisci un indirizzo email valido."
+    "invalidEmailError": "Inserisci un indirizzo email valido.",
+    "successTitle": "Controlla la tua email",
+    "goToLogin": "Vai al login",
+    "usernameSpaceError": "Il nome utente non può contenere spazi."
   },
   "Profile": {
     "title": "Profilo",
@@ -123,7 +126,13 @@
     "tapToSelect": "Tocca per selezionare",
     "uploadNow": "Carica Ora",
     "cancel": "Annulla",
-    "goToChat": "Vai alla chat"
+    "goToChat": "Vai alla chat",
+    "deleteGroup": "Elimina gruppo",
+    "deleteGroupTitle": "Eliminare il gruppo?",
+    "deleteGroupDesc": "Vuoi davvero eliminare il tuo gruppo? L'azione è definitiva. I membri, le chat attive e le foto del gruppo verranno rimossi del tutto.",
+    "deleteGroupConfirm": "Sì, elimina il gruppo",
+    "deleting": "Eliminazione...",
+    "defaultDescription": "Cerchiamo una serata divertente!"
   },
   "AccountSettings": {
     "title": "Impostazioni Account",
@@ -164,7 +173,10 @@
     "passwordTooLongError": "La password è troppo lunga (massimo 72 byte; alcuni caratteri speciali contano più di uno).",
     "tooManyAttemptsError": "Troppi tentativi. Attendi qualche minuto e riprova.",
     "sessionExpiredError": "La tua sessione è scaduta. Accedi di nuovo.",
-    "changePasswordGenericError": "Qualcosa è andato storto. Riprova."
+    "changePasswordGenericError": "Qualcosa è andato storto. Riprova.",
+    "sending": "Invio in corso...",
+    "resetLinkSentTitle": "Link di reimpostazione inviato!",
+    "resetLinkSentDesc": "Controlla la tua email: c'è il link per reimpostare la password."
   },
   "CreateGroup": {
     "locationChangeLimit": "Hai cambiato posizione troppe volte oggi. Riprova domani.",
@@ -175,10 +187,8 @@
     "groupDetails": "Dettagli del Gruppo",
     "members": "Membri",
     "memberGender": "Genere dei Membri",
-    "ANY": "Qualsiasi",
     "MALE": "Uomini",
     "FEMALE": "Donne",
-    "OTHER": "Altro",
     "ageRange": "Fascia d'età",
     "searchPreferences": "Preferenze di Ricerca",
     "searchGender": "Cerca Genere",
@@ -196,13 +206,42 @@
     "saving": "Salvataggio...",
     "error": "Qualcosa è andato storto. Riprova.",
     "skipForNow": "Salta per ora",
-    "createLater": "Puoi creare o unirti a un gruppo in qualsiasi momento dal tuo profilo."
+    "createLater": "Puoi creare o unirti a un gruppo in qualsiasi momento dal tuo profilo.",
+    "updateLocation": "Aggiorna la mia posizione",
+    "locationPending": "La tua nuova posizione verrà applicata quando salvi.",
+    "locationDenied": "Non è stato possibile ottenere la tua posizione. Controlla il permesso di localizzazione del browser e riprova.",
+    "locationUnsupported": "Il tuo browser non supporta la localizzazione.",
+    "locationRequired": "Ci serve la tua posizione per creare il tuo gruppo. Consenti l'accesso alla posizione e riprova.",
+    "loadError": "Non è stato possibile caricare il tuo gruppo. Controlla la connessione e riprova.",
+    "retry": "Riprova",
+    "MIXED": "Misto",
+    "DIVERSE": "Diverso",
+    "editGroupTitle": "Modifica il tuo gruppo",
+    "galleryLabel": "Galleria del gruppo ({count}/6)",
+    "addPhoto": "Aggiungi",
+    "uploadHint": "Carica almeno una bella foto del tuo gruppo!",
+    "uploadHintMore": "Grande! Aggiungine altre per farti notare.",
+    "photoRequired": "Serve una foto!",
+    "photoRequiredDesc": "Per continuare devi caricare almeno una foto del tuo gruppo. Mostra alla community che aria tira!",
+    "gotIt": "Ho capito",
+    "updateProfile": "Aggiorna profilo"
   },
   "Messages": {
     "emptyDesc": "Fai match con altri gruppi nel carosello per iniziare una conversazione.",
     "emptyTitle": "Nessun messaggio",
     "title": "Messaggi",
-    "noMessagesPreview": "Ancora nessun messaggio"
+    "noMessagesPreview": "Ancora nessun messaggio",
+    "searchPlaceholder": "Cerca",
+    "tabChats": "Chat",
+    "tabLikes": "Like",
+    "listView": "Lista",
+    "mapView": "Mappa",
+    "noLikesTitle": "Ancora nessun like",
+    "noLikesDesc": "Quando altri gruppi mettono like al tuo profilo, li trovi qui. Poi puoi scrivergli direttamente.",
+    "blockedGroups": "Gruppi bloccati",
+    "unblock": "Sblocca",
+    "noBlockedGroups": "Nessun gruppo bloccato",
+    "noBlockedGroupsDesc": "I gruppi che blocchi compaiono qui. Puoi sbloccarli quando vuoi."
   },
   "Chat": {
     "backToMessages": "Torna ai messaggi",
@@ -215,10 +254,33 @@
     "loadFailed": "Impossibile caricare i messaggi.",
     "systemMessages": {
       "MATCH_CREATED": "È un match! I vostri gruppi si sono piaciuti a vicenda. Salutatevi!"
-    }
+    },
+    "blockGroup": "Blocca gruppo",
+    "reportGroup": "Segnala",
+    "confirmBlockTitle": "Bloccare il gruppo?",
+    "confirmBlockDesc": "Sei sicuro? La chat verrà nascosta e non potrete più contattarvi.",
+    "blockConfirm": "Blocca",
+    "cancel": "Annulla",
+    "groupReported": "Segnalazione inviata"
   },
   "Preferences": {
-    "locationChangeLimit": "Hai cambiato posizione troppe volte oggi. Riprova domani."
+    "loadError": "Non è stato possibile caricare il tuo gruppo. Controlla la connessione e riprova.",
+    "retry": "Riprova",
+    "title": "Preferenze di ricerca",
+    "howItWorksTitle": "Come funziona",
+    "howItWorksDesc": "Questi filtri decidono quali gruppi vedi nel feed Scopri. Le modifiche si applicano subito dopo il salvataggio.",
+    "lookingFor": "Cosa cerchi",
+    "ageRange": "Fascia d'età",
+    "maxDistance": "Distanza massima",
+    "apply": "Applica preferenze",
+    "saving": "Salvataggio...",
+    "saved": "✓ Salvato!",
+    "genderMixed": "Misto",
+    "genderMale": "Uomini",
+    "genderFemale": "Donne",
+    "genderDiverse": "Diverso",
+    "noGroupAlert": "Prima crea un profilo di gruppo.",
+    "saveError": "Errore nel salvataggio delle preferenze."
   },
   "SearchGroups": {
     "distanceKm": "a {km} km",
@@ -239,7 +301,9 @@
     "groupRequiredDesc": "Per fare match, mettere mi piace, inviare messaggi o sbloccare più gruppi vicino a te, devi prima creare un profilo per il tuo gruppo.",
     "createGroupButton": "Crea Profilo di Gruppo",
     "title": "Scopri",
-    "radius": "Raggio"
+    "radius": "Raggio",
+    "kmAroundYou": "{km} km intorno a te",
+    "modalTitle": "Raggio di ricerca"
   },
   "ForgotPassword": {
     "title": "Reimposta Password",
@@ -392,5 +456,362 @@
     "uploadFailed": "Il caricamento della foto non è riuscito. Riprova.",
     "photoRequired": "Aggiungi almeno una foto.",
     "tooManyPhotos": "Puoi aggiungere fino a 6 foto."
+  },
+  "GroupValidation": {
+    "membersInvalid": "Il gruppo deve avere da {minMembers} a {maxMembers} membri.",
+    "groupGenderInvalid": "Scegli un genere valido per il tuo gruppo.",
+    "ageInvalid": "L'età dei membri deve essere compresa tra {minAge} e {maxAge} anni.",
+    "ageOrder": "L'età minima dei membri non può superare quella massima.",
+    "searchGenderInvalid": "Scegli un genere valido da cercare.",
+    "searchAgeInvalid": "L'età preferita deve essere compresa tra {minAge} e {maxAge} anni.",
+    "searchAgeOrder": "L'età minima preferita non può superare quella massima.",
+    "distanceInvalid": "La distanza deve essere compresa tra {minDistance} e {maxDistance} km.",
+    "visibilityInvalid": "Scegli se il tuo profilo è pubblico.",
+    "descriptionTooLong": "La descrizione può avere al massimo {maxDescription} caratteri.",
+    "instagramInvalid": "I nomi utente di Instagram possono avere fino a 30 lettere, numeri, punti e trattini bassi, senza punto all'inizio o alla fine né due punti di seguito.",
+    "tooManyHandles": "Puoi aggiungere fino a {maxHandles} profili Instagram.",
+    "locationInvalid": "Non è stato possibile leggere la tua posizione. Riprova.",
+    "termsRequired": "Accetta i Termini di Servizio e le Linee Guida della Community."
+  },
+  "NeverHaveIEver": {
+    "prefix": "Non ho mai...",
+    "tapForNext": "Tocca per continuare",
+    "questions": [
+      "ghostato qualcuno dopo un primo appuntamento.",
+      "mandato un messaggio rischioso alla persona sbagliata.",
+      "rubato un drink a una festa.",
+      "usato un nome falso in un locale.",
+      "baciato qualcuno che è in questa stanza.",
+      "mentito sull'età per entrare in discoteca.",
+      "preso sonno in un posto pubblico dopo una festa.",
+      "fatto irruzione in un'area VIP.",
+      "scritto a un ex da ubriaco alle 3 di notte.",
+      "finto di stare male per saltare un appuntamento.",
+      "limonato con uno sconosciuto in pista.",
+      "aperto gli occhi senza avere la minima idea di dove fossi.",
+      "speso i soldi dell'affitto in una serata.",
+      "fatto qualcosa per cui mi hanno cacciato da un bar o da un locale.",
+      "fatto il bagno senza costume.",
+      "mentito al partner su dove mi trovavo.",
+      "fatto la camminata della vergogna la mattina dopo.",
+      "ballato su un tavolo o sul bancone.",
+      "perso il telefono durante una serata.",
+      "vomitato in un taxi.",
+      "spiato sui social l'ex di una mia frequentazione mettendo per sbaglio like a una foto vecchia.",
+      "finto di conoscere uno sconosciuto per scappare da una conversazione imbarazzante.",
+      "finto di essere il DJ per fare colpo su qualcuno.",
+      "avuto la sfiga di farmi beccare mentre sgattaiolavo via da casa di qualcuno.",
+      "usato il bagno come nascondiglio per evitare qualcuno a una festa.",
+      "mentito durante un gioco alcolico come Non ho mai.",
+      "sbottonato i pantaloni a tavola perché avevo mangiato troppo.",
+      "flirtato con un barista per farmi offrire da bere.",
+      "pianto nel bagno di un locale senza alcun motivo.",
+      "limonato con qualcuno di cui non sapevo il nome.",
+      "fatto un selfie con il telefono di uno sconosciuto durante una serata.",
+      "perso una scarpa a una festa senza accorgermene fino a dopo.",
+      "lasciato una festa senza salutare nessuno (all'inglese).",
+      "fatto un volo dalla pista o da un palco.",
+      "mentito sul mio lavoro o sui miei studi per sembrare più figo in un locale.",
+      "ordinato da mangiare alle 4, preso sonno prima che arrivasse e trovato tutto fuori dalla porta la mattina dopo.",
+      "rotto qualcosa a una festa in casa per poi nasconderlo.",
+      "usato Tinder solo per trovare un gruppo con cui fare la pre-serata.",
+      "finto che fosse il mio compleanno al ristorante per avere il dolce gratis.",
+      "preso in prestito vestiti da un amico senza mai restituirli.",
+      "infilato snack o bibite nei calzini o nella giacca per portarli al cinema o a un festival.",
+      "scritto «sto arrivando» quando non avevo ancora lasciato il letto.",
+      "comprato online una cosa completamente inutile da ubriaco.",
+      "spiato qualcuno su Instagram con il profilo finto di un amico.",
+      "cercato il mio nome su Google per vedere cosa esce.",
+      "preso in pieno una porta a vetri in pubblico.",
+      "risposto «anche a te» a un cameriere che mi augurava buon appetito.",
+      "provato ad aprire la macchina di un altro pensando che fosse la mia.",
+      "dimenticato dove avevo parcheggiato la macchina o la bici dopo un festival.",
+      "fatto la figura di farmi beccare mentre parlavo da solo allo specchio."
+    ]
+  },
+  "MostLikelyTo": {
+    "title": "Chi è più probabile",
+    "header": "Chi è più probabile che...",
+    "nextQuestion": "Prossima domanda",
+    "questions": [
+      "venga arrestato per una stupidaggine?",
+      "diventi milionario?",
+      "sopravviva a un'apocalisse zombie?",
+      "sparisca senza dire niente a nessuno e si trasferisca all'estero?",
+      "finisca in un reality in TV?",
+      "dia fuoco a qualcosa per sbaglio mentre cucina?",
+      "torni con il suo ex tossico?",
+      "spenda tutti i soldi in una sola serata?",
+      "sposi qualcuno conosciuto in discoteca?",
+      "sia l'ultimo a restare in piedi a una festa?",
+      "si addormenti sull'autobus tornando a casa?",
+      "diventi virale sui social per qualcosa di imbarazzante?",
+      "esca con qualcuno di 10 anni più grande?",
+      "molli il lavoro per girare il mondo?",
+      "diventi famoso?",
+      "pianga al matrimonio di gente che conosce a malapena?",
+      "vinca una gara di bevute?",
+      "fondi una setta per sbaglio?",
+      "scriva al capo qualcosa che non doveva?",
+      "compaia in un podcast di cronaca nera tra i sospettati?",
+      "perda chiavi, telefono e portafoglio nella stessa sera?",
+      "si faccia cacciare da un locale perché litiga con il buttafuori?",
+      "si impossessi del cavo AUX in taxi e metta musica orrenda?",
+      "ordini 50 nuggets di pollo alle 4 di notte e se li mangi tutti da solo?",
+      "diventi migliore amico dell'addetto ai bagni o di uno sconosciuto nell'area fumatori?",
+      "si dimentichi il compleanno di un amico nonostante le notifiche di Facebook?",
+      "passi un'ora a cercare la foto perfetta del suo drink per Instagram?",
+      "si perda tornando dal bancone al tavolo?",
+      "provi a scavalcare una recinzione per imbucarsi e si faccia beccare?",
+      "dichiari il suo amore alla cotta da ubriaco e se ne penta alle 9 di mattina?",
+      "si addormenti sul divano nel bel mezzo della pre-serata?",
+      "si presenti a un evento con il dress code completamente sbagliato?",
+      "riesca a fingere un accento straniero con degli sconosciuti per tutta la sera?",
+      "si faccia un tatuaggio di coppia con uno sconosciuto in vacanza?",
+      "faccia da mamma o papà del gruppo e giri sempre con acqua e antidolorifici?",
+      "mandi per sbaglio uno screenshot segreto proprio nel gruppo di cui parlava?",
+      "spenda tutto lo stipendio in biglietti per i festival e salti la spesa?",
+      "abbia un secondo profilo Instagram segreto per spiare?",
+      "si faccia bannare da Uber perché parla troppo o fa troppe scenate?",
+      "accetti di andare a un after alle 5 quando tutti gli altri vogliono dormire?",
+      "blocchi qualcuno su WhatsApp e poi si dimentichi perché?",
+      "scoppi a ridere nel momento peggiore e meno opportuno?",
+      "si scotti al sole in una discoteca all'aperto o in un biergarten?",
+      "cerchi per 30 minuti il telefono che ha in mano?",
+      "sia così testardo da vincere una discussione contro un muro?",
+      "si sposi per soldi e non per amore?",
+      "diventi un creatore di meme di professione?",
+      "offra da bere a tutto il locale appena riceve un piccolo bonus?",
+      "inviti per sbaglio il suo ex a una festa dove c'è la sua cotta attuale?",
+      "resti a letto 48 ore di fila a guardare serie dopo una serata selvaggia?"
+    ]
+  },
+  "TruthOrDare": {
+    "prompts": [
+      {
+        "type": "truth",
+        "text": "Qual è il rimpianto più grande di una tua vecchia relazione?"
+      },
+      {
+        "type": "truth",
+        "text": "Secondo te chi è la persona più attraente in questa stanza?"
+      },
+      {
+        "type": "truth",
+        "text": "Qual è la cosa più imbarazzante che hai fatto da ubriaco?"
+      },
+      {
+        "type": "truth",
+        "text": "Hai mai mentito per saltare un appuntamento?"
+      },
+      {
+        "type": "truth",
+        "text": "Qual è la cosa più imbarazzante che hai sul telefono in questo momento?"
+      },
+      {
+        "type": "truth",
+        "text": "Hai mai finto di stare male per evitare qualcuno?"
+      },
+      {
+        "type": "truth",
+        "text": "Qual è la cosa peggiore che hai fatto a una festa?"
+      },
+      {
+        "type": "truth",
+        "text": "Hai mai avuto una cotta per qualcuno in questa stanza?"
+      },
+      {
+        "type": "truth",
+        "text": "Qual è un segreto che non hai mai raccontato a nessuno qui?"
+      },
+      {
+        "type": "truth",
+        "text": "Hai mai rubato qualcosa?"
+      },
+      {
+        "type": "truth",
+        "text": "Qual è la prima impressione più strana che hai avuto di qualcuno in questa stanza?"
+      },
+      {
+        "type": "truth",
+        "text": "Quanto è durato il tuo record senza doccia dopo un festival o un weekend di festa?"
+      },
+      {
+        "type": "truth",
+        "text": "Hai mai curiosato negli armadietti del bagno o nella camera di un amico mentre eri da solo?"
+      },
+      {
+        "type": "truth",
+        "text": "Qual è la cosa più infantile che fai ancora regolarmente?"
+      },
+      {
+        "type": "truth",
+        "text": "Se dovessi sparire per tutti in questa stanza tranne una persona, chi terresti?"
+      },
+      {
+        "type": "truth",
+        "text": "Qual è la frase da rimorchio peggiore che hai usato o che hanno usato con te?"
+      },
+      {
+        "type": "truth",
+        "text": "Hai mai finto di guardare il telefono in pubblico per non parlare con qualcuno?"
+      },
+      {
+        "type": "truth",
+        "text": "Chi è l'ultima persona che hai spiato su Instagram o TikTok?"
+      },
+      {
+        "type": "truth",
+        "text": "Qual è la cosa più costosa che hai rotto per sbaglio da ubriaco?"
+      },
+      {
+        "type": "truth",
+        "text": "Ti hanno mai beccato con le dita nel naso in pubblico?"
+      },
+      {
+        "type": "truth",
+        "text": "Qual è una tua opinione impopolare che farebbe litigare tutti in questa stanza?"
+      },
+      {
+        "type": "truth",
+        "text": "Qual è la bugia più assurda che hai scritto su un'app di incontri?"
+      },
+      {
+        "type": "truth",
+        "text": "Hai mai continuato una relazione o accettato un appuntamento solo per mangiare o bere gratis?"
+      },
+      {
+        "type": "truth",
+        "text": "Qual è la canzone che ti vergogni di amare e che canti da solo sotto la doccia?"
+      },
+      {
+        "type": "truth",
+        "text": "Qual è il motivo più stupido per cui hai lasciato qualcuno o ti sei arrabbiato con lui?"
+      },
+      {
+        "type": "dare",
+        "text": "Lascia che il gruppo sbirci la galleria del tuo telefono per 1 minuto."
+      },
+      {
+        "type": "dare",
+        "text": "Manda un messaggio rischioso alla quinta persona nei tuoi contatti."
+      },
+      {
+        "type": "dare",
+        "text": "Fai la tua migliore imitazione di qualcuno in questa stanza."
+      },
+      {
+        "type": "dare",
+        "text": "Butta giù uno shot o finisci subito il tuo drink."
+      },
+      {
+        "type": "dare",
+        "text": "Chiama qualcuno e cantagli tanti auguri, che sia il suo compleanno o no."
+      },
+      {
+        "type": "dare",
+        "text": "Lascia che il gruppo pubblichi quello che vuole nella tua storia di Instagram."
+      },
+      {
+        "type": "dare",
+        "text": "Fai subito 20 flessioni."
+      },
+      {
+        "type": "dare",
+        "text": "Fai 60 secondi di complimenti a ogni persona nella stanza."
+      },
+      {
+        "type": "dare",
+        "text": "Lascia che qualcuno del gruppo scriva in DM al tuo ultimo match su Tinder."
+      },
+      {
+        "type": "dare",
+        "text": "Indossa qualcosa di imbarazzante per i prossimi 3 turni."
+      },
+      {
+        "type": "dare",
+        "text": "Dai il telefono alla persona alla tua destra e lascia che legga ad alta voce le tue ultime 3 chat di WhatsApp."
+      },
+      {
+        "type": "dare",
+        "text": "Parla con un esagerato accento britannico o spagnolo per i prossimi 3 turni."
+      },
+      {
+        "type": "dare",
+        "text": "Dai il telefono alla persona alla tua sinistra e lascia che cambi la tua bio di Instagram come vuole per 24 ore."
+      },
+      {
+        "type": "dare",
+        "text": "Lascia che il gruppo scelga un contatto a caso dal tuo telefono e gli scriva «So cos'hai fatto l'estate scorsa»."
+      },
+      {
+        "type": "dare",
+        "text": "Prova a leccarti il gomito ballando sulla musica che c'è adesso."
+      },
+      {
+        "type": "dare",
+        "text": "Lascia che qualcuno ti disegni dei baffi buffi in faccia con un pennarello lavabile."
+      },
+      {
+        "type": "dare",
+        "text": "Apri Spotify o Apple Music e mostra al gruppo i brani in ripetizione o ascoltati di recente, senza nascondere niente."
+      },
+      {
+        "type": "dare",
+        "text": "Metti le mani sulle ginocchia e fai twerking o un balletto teatrale per 30 secondi."
+      },
+      {
+        "type": "dare",
+        "text": "Lascia che il gruppo mescoli 3 bevande a caso dalla cucina o dal bar e bevine un sorso."
+      },
+      {
+        "type": "dare",
+        "text": "Chiama una pizzeria o un bar e prova a ordinare con la massima serietà una cosa inesistente, tipo un McFlurry."
+      },
+      {
+        "type": "dare",
+        "text": "Scambia un capo di abbigliamento con la persona di fronte a te per i prossimi 2 turni."
+      },
+      {
+        "type": "dare",
+        "text": "Lascia che il gruppo ti bendi e indovina 3 oggetti della stanza annusandoli o toccandoli."
+      },
+      {
+        "type": "dare",
+        "text": "Svuota subito le tasche o la borsa e spiega al gruppo ogni singolo oggetto."
+      },
+      {
+        "type": "dare",
+        "text": "Lascia che la persona alla tua sinistra scorra per 30 secondi i post a cui hai messo like su TikTok o Instagram."
+      },
+      {
+        "type": "dare",
+        "text": "Attraversa la stanza al rallentatore come se sfilassi su una passerella di alta moda."
+      }
+    ]
+  },
+  "BusDriver": {
+    "title": "L'autista del bus",
+    "step1": "Rosso o nero?",
+    "step2": "Più alta o più bassa?",
+    "step3": "Dentro o fuori?",
+    "step4": "Indovina il seme!",
+    "won": "Sei sopravvissuto al bus!",
+    "lost": "BEVI! Si ricomincia.",
+    "btnRed": "Rosso",
+    "btnBlack": "Nero",
+    "btnHigher": "Più alta",
+    "btnLower": "Più bassa",
+    "btnInside": "Dentro",
+    "btnOutside": "Fuori",
+    "restart": "Prossimo giocatore"
+  },
+  "Verify": {
+    "title": "Verifica il tuo account",
+    "subtitle": "Ti manca solo un clic per unirti alle migliori feste della tua zona.",
+    "noToken": "Nessun token fornito.",
+    "invalidToken": "Questo link di verifica non è valido o è già stato usato.",
+    "verifying": "Verifica in corso...",
+    "button": "Clicca qui per verificare"
   }
 }

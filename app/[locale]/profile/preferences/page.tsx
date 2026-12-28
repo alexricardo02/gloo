@@ -3,13 +3,15 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
-import { getGroupByUser, createGroupAction } from "@/app/actions/group";
+import { loadOwnGroup, updatePreferencesAction } from "@/app/actions/group";
 import { ArrowLeft, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { GROUP_LIMIT_VALUES, MAX_AGE, MAX_DISTANCE_KM, MIN_AGE, MIN_DISTANCE_KM } from "@/lib/groupLimits";
 
 export default function PreferencesPage() {
   const router = useRouter();
   const t = useTranslations("Preferences");
+  const tValidation = useTranslations("GroupValidation");
   const locale = useLocale();
 
   const [searchGender, setSearchGender] = useState("MIXED");
@@ -18,99 +20,65 @@ export default function PreferencesPage() {
   const [maxDistance, setMaxDistance] = useState(10);
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
+  // Saving is only possible once the stored preferences are known.
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "failed">("loading");
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
     async function loadPreferences() {
-      const group = await getGroupByUser();
+      // A rejected call (network) is a failed load too.
+      const result = await loadOwnGroup().catch(() => null);
+      if (!result?.ok) {
+        setLoadState("failed");
+        return;
+      }
+      const group = result.data;
       if (group) {
         setSearchGender((group.searchGender as string) || "MIXED");
         setSearchAgeMin((group.searchAgeMin as number) ?? 18);
         setSearchAgeMax((group.searchAgeMax as number) ?? 35);
         setMaxDistance((group.maxDistance as number) ?? 10);
       }
+      setLoadState("ready");
     }
     loadPreferences();
-  }, []);
+  }, [loadAttempt]);
+
+  const retryLoad = () => {
+    setLoadState("loading");
+    setLoadAttempt((attempt) => attempt + 1);
+  };
 
   async function handleSave() {
-    if (loading) return;
+    if (loading || loadState !== "ready") return;
     setLoading(true);
 
-    const existingGroup = await getGroupByUser();
-    if (!existingGroup) {
-      alert(t("noGroupAlert"))
-      setLoading(false);
-      router.push(`/${locale}/profile/create-group`);
-      return;
-    }
-
     const formData = new FormData();
+    formData.set("searchGender", searchGender);
+    formData.set("searchAgeMin", String(searchAgeMin));
+    formData.set("searchAgeMax", String(searchAgeMax));
+    formData.set("maxDistance", String(maxDistance));
 
-    formData.append("membersCount", String((existingGroup.membersCount as number) ?? 1));
-    formData.append("groupGender", (existingGroup.gender as string) ?? "MIXED");
-    formData.append("ageMin", String((existingGroup.ageMin as number) ?? 18));
-    formData.append("ageMax", String((existingGroup.ageMax as number) ?? 30));
-    formData.append("description", (existingGroup.description as string) ?? "");
-    formData.append("publicProfile", (existingGroup.publicProfile as boolean) ? "true" : "false");
-
-    const photos = (existingGroup.photos as string[]) ?? [];
-    photos.forEach((url) => formData.append("existingPhotos", url));
-
-    const instagram = (existingGroup.instagram as string[]) ?? [];
-    instagram.forEach((handle, i) => formData.append(`instagram[${i}]`, handle));
-
-    formData.append("searchGender", searchGender);
-    formData.append("searchAgeMin", String(searchAgeMin));
-    formData.append("searchAgeMax", String(searchAgeMax));
-    formData.append("maxDistance", String(maxDistance));
-
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          try {
-            formData.append("latitude", String(position.coords.latitude));
-            formData.append("longitude", String(position.coords.longitude));
-            const result = await createGroupAction(formData, locale);
-            if (result && !result.ok) {
-              alert(result.messageKey === "locationChangeLimit" ? t("locationChangeLimit") : t("saveError"));
-              return;
-            }
-          } catch (err: unknown) {
-            const e = err as Error;
-            if (e?.message === "NEXT_REDIRECT") {
-              setSaved(true);
-              setTimeout(() => router.push(`/${locale}/search-groups`), 800);
-              return;
-            }
-            console.error(err);
-            alert(t("saveError"))
-          } finally {
-            setLoading(false);
-          }
-        },
-        () => {
-          formData.append("latitude", String((existingGroup.latitude as number) ?? ""));
-          formData.append("longitude", String((existingGroup.longitude as number) ?? ""));
-          createGroupAction(formData, locale)
-            .then((result) => {
-              if (result && !result.ok) {
-                alert(result.messageKey === "locationChangeLimit" ? t("locationChangeLimit") : t("saveError"));
-              }
-            })
-            .catch((err: unknown) => {
-              const e = err as Error;
-              if (e?.message !== "NEXT_REDIRECT") console.error(err);
-            })
-            .finally(() => {
-              setSaved(true);
-              setTimeout(() => router.push(`/${locale}/search-groups`), 800);
-              setLoading(false);
-            });
-        }
-      );
-    } else {
+    try {
+      const result = await updatePreferencesAction(formData);
+      if (result.ok) {
+        setSaved(true);
+        setTimeout(() => router.push(`/${locale}/search-groups`), 800);
+      } else if (result.code === "NOT_FOUND") {
+        alert(t("noGroupAlert"));
+        router.push(`/${locale}/profile/create-group`);
+      } else {
+        alert(
+          result.messageKey && tValidation.has(result.messageKey)
+            ? tValidation(result.messageKey, GROUP_LIMIT_VALUES)
+            : t("saveError"),
+        );
+      }
+    } catch (error) {
+      console.error(error);
+      alert(t("saveError"));
+    } finally {
       setLoading(false);
-      alert(t("geolocationError"));
     }
   }
 
@@ -188,15 +156,15 @@ export default function PreferencesPage() {
             <div
               className="absolute h-1 bg-primary rounded-lg"
               style={{
-                left: `${((searchAgeMin - 18) / 32) * 100}%`,
-                right: `${100 - ((searchAgeMax - 18) / 32) * 100}%`
+                left: `${((searchAgeMin - MIN_AGE) / (MAX_AGE - MIN_AGE)) * 100}%`,
+                right: `${100 - ((searchAgeMax - MIN_AGE) / (MAX_AGE - MIN_AGE)) * 100}%`
               }}
             ></div>
 
             <input
               type="range"
-              min="18"
-              max="50"
+              min={MIN_AGE}
+              max={MAX_AGE}
               value={searchAgeMin}
               onChange={(e) => setSearchAgeMin(Math.min(Number(e.target.value), searchAgeMax - 1))}
               className="absolute w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:border-none cursor-pointer"
@@ -204,8 +172,8 @@ export default function PreferencesPage() {
 
             <input
               type="range"
-              min="18"
-              max="50"
+              min={MIN_AGE}
+              max={MAX_AGE}
               value={searchAgeMax}
               onChange={(e) => setSearchAgeMax(Math.max(Number(e.target.value), searchAgeMin + 1))}
               className="absolute w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:border-none cursor-pointer"
@@ -225,32 +193,47 @@ export default function PreferencesPage() {
           <input
             type="range"
             data-testid="preferences-radius"
-            min="1"
-            max="50"
+            min={MIN_DISTANCE_KM}
+            max={MAX_DISTANCE_KM}
             value={maxDistance}
             onChange={(e) => setMaxDistance(Number(e.target.value))}
             className="w-full accent-primary h-1 bg-muted rounded-lg appearance-none cursor-pointer"
           />
           <div className="flex justify-between text-[11px] font-semibold text-muted-foreground">
-            <span>1 km</span>
-            <span>50 km</span>
+            <span>{MIN_DISTANCE_KM} km</span>
+            <span>{MAX_DISTANCE_KM} km</span>
           </div>
         </div>
 
-        <button
-          type="button"
-          data-testid="preferences-save"
-          onClick={handleSave}
-          disabled={loading || saved}
-          className={`w-full min-h-[52px] font-black py-4 rounded-full text-xs uppercase tracking-widest transition-all cursor-pointer ${saved
-              ? "bg-green-500 text-black shadow-md"
-              : loading
-                ? "bg-muted text-muted-foreground cursor-not-allowed opacity-50"
-                : "bg-primary text-on-primary hover:opacity-90 shadow-[0_0_20px_rgba(255,114,94,0.4)] active:scale-95"
-            }`}
-        >
-          {saved ? t("saved") : loading ? t("saving") : t("apply")}
-        </button>
+        {loadState === "failed" ? (
+          <div role="alert" className="text-center space-y-3">
+            <p className="text-xs text-muted-foreground">{t("loadError")}</p>
+            <button
+              type="button"
+              data-testid="load-retry-btn"
+              onClick={retryLoad}
+              className="w-full min-h-[52px] bg-muted text-foreground font-black py-4 rounded-full text-xs uppercase tracking-widest cursor-pointer hover:bg-muted/80"
+            >
+              {t("retry")}
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            data-testid="preferences-save"
+            onClick={handleSave}
+            disabled={loading || saved || loadState !== "ready"}
+            aria-busy={loadState === "loading"}
+            className={`w-full min-h-[52px] font-black py-4 rounded-full text-xs uppercase tracking-widest transition-all cursor-pointer ${saved
+                ? "bg-green-500 text-black shadow-md"
+                : loading
+                  ? "bg-muted text-muted-foreground cursor-not-allowed opacity-50"
+                  : "bg-primary text-on-primary hover:opacity-90 shadow-[0_0_20px_rgba(255,114,94,0.4)] active:scale-95"
+              }`}
+          >
+            {saved ? t("saved") : loading ? t("saving") : t("apply")}
+          </button>
+        )}
       </div>
     </div>
   );

@@ -37,22 +37,9 @@
     "title": "Jeux",
     "subtitle": "Jouez avec votre groupe et battez le record !",
     "neverhaveiever": "Je n'ai jamais",
-    "truthordare": "Action ou Vérité",
-    "game1Title": "Je n'ai jamais",
-    "game1Desc": "Le grand classique pour briser la glace et déclencher des rires avec votre groupe.",
-    "game1Tag": "Populaire",
-    "game2Title": "Action ou Vérité",
-    "game2Desc": "Pimentez l'avant-soirée avec des défis fous et des révélations.",
-    "game2Tag": "Chaud",
-    "game3Title": "Qui est le plus susceptible de",
-    "game3Desc": "Découvrez ce que vos amis pensent vraiment les uns des autres.",
-    "game3Tag": "Fête",
-    "game4Title": "Busdriver",
-    "game4Desc": "Un jeu de cartes rapide où la stratégie compte et les perdants boivent.",
-    "game4Tag": "Classique"
+    "truthordare": "Action ou Vérité"
   },
   "NeverHaveIEver": {
-    "title": "Je n'ai jamais",
     "prefix": "Je n'ai jamais...",
     "tapForNext": "Appuyez pour le suivant",
     "questions": [
@@ -166,9 +153,6 @@
     ]
   },
   "TruthOrDare": {
-    "title": "Action ou Vérité",
-    "truth": "Vérité",
-    "dare": "Action",
     "prompts": [
       { "type": "truth", "text": "Quel est ton plus grand regret concernant une relation passée ?" },
       { "type": "truth", "text": "Qui dans cette pièce trouves-tu le/la plus attirant(e) ?" },
@@ -239,14 +223,11 @@
     "restart": "Joueur Suivant"
   },
   "Preferences": {
-    "locationChangeLimit": "Tu as changé ta position trop souvent aujourd'hui. Réessaie demain.",
     "title": "Préférences de recherche",
     "howItWorksTitle": "Comment ça marche",
     "howItWorksDesc": "Ces filtres contrôlent les groupes que vous voyez. Les modifications s'appliquent immédiatement après l'enregistrement.",
     "lookingFor": "À la recherche de",
     "ageRange": "Tranche d'âge",
-    "minAge": "Âge min",
-    "maxAge": "Âge max",
     "maxDistance": "Distance max",
     "apply": "Appliquer les préférences",
     "saving": "Enregistrement...",
@@ -257,7 +238,8 @@
     "genderDiverse": "Divers",
     "noGroupAlert": "Veuillez d'abord créer un profil de groupe.",
     "saveError": "Erreur lors de l'enregistrement des préférences.",
-    "geolocationError": "Géolocalisation non prise en charge."
+    "loadError": "Impossible de charger votre groupe. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer"
   },
   "Verify": {
     "title": "Vérifiez votre compte",
@@ -401,7 +383,10 @@
     "passwordTooLongError": "Le mot de passe est trop long (72 octets maximum ; certains caractères spéciaux comptent pour plus d'un).",
     "tooManyAttemptsError": "Trop de tentatives. Veuillez patienter quelques minutes et réessayer.",
     "sessionExpiredError": "Votre session a expiré. Veuillez vous reconnecter.",
-    "changePasswordGenericError": "Une erreur est survenue. Veuillez réessayer."
+    "changePasswordGenericError": "Une erreur est survenue. Veuillez réessayer.",
+    "sending": "Envoi...",
+    "resetLinkSentTitle": "Lien de réinitialisation envoyé !",
+    "resetLinkSentDesc": "Consultez vos e-mails pour trouver le lien de réinitialisation du mot de passe."
   },
   "CreateGroup": {
     "locationChangeLimit": "Tu as changé ta position trop souvent aujourd'hui. Réessaie demain.",
@@ -432,8 +417,6 @@
     "createProfile": "Créer le Profil",
     "saving": "Enregistrement...",
     "error": "Une erreur est survenue. Veuillez réessayer.",
-    "minAge": "L'âge minimum doit être d'au moins 18 ans.",
-    "maxAge": "L'âge maximum doit être supérieur à l'âge minimum.",
     "editGroupTitle": "Modifier votre groupe",
     "galleryLabel": "Galerie du groupe ({count}/6)",
     "addPhoto": "Ajouter",
@@ -443,9 +426,15 @@
     "photoRequiredDesc": "Vous devez télécharger au moins une photo de votre groupe pour continuer. Montrez votre style à la communauté !",
     "gotIt": "Compris",
     "updateProfile": "Mettre à jour le profil",
-    "locationRequired": "Emplacement requis pour mettre à jour le groupe.",
+    "locationRequired": "Nous avons besoin de votre position pour créer votre groupe. Autorisez l'accès à la localisation et réessayez.",
     "skipForNow": "Passer pour l'instant",
-    "createLater": "Vous pouvez créer ou rejoindre un groupe à tout moment depuis votre profil."
+    "createLater": "Vous pouvez créer ou rejoindre un groupe à tout moment depuis votre profil.",
+    "updateLocation": "Mettre à jour ma position",
+    "locationPending": "Votre nouvelle position sera appliquée lors de l'enregistrement.",
+    "locationDenied": "Impossible d'obtenir votre position. Vérifiez l'autorisation de localisation de votre navigateur et réessayez.",
+    "locationUnsupported": "Votre navigateur ne prend pas en charge la localisation.",
+    "loadError": "Impossible de charger votre groupe. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer"
   },
   "Messages": {
     "emptyDesc": "Matchez avec d'autres groupes dans le carrousel pour commencer à discuter.",
@@ -462,7 +451,6 @@
     "unblock": "Débloquer",
     "noBlockedGroups": "Aucun groupe bloqué",
     "noBlockedGroupsDesc": "Les groupes que vous bloquez apparaîtront ici. Vous pouvez les débloquer à tout moment.",
-    "groupUnblocked": "Groupe débloqué",
     "noMessagesPreview": "Pas encore de messages"
   },
   "Chat": {
@@ -475,7 +463,6 @@
     "confirmBlockDesc": "Êtes-vous sûr ? Cela masquera le chat et empêchera tout contact futur.",
     "blockConfirm": "Bloquer",
     "cancel": "Annuler",
-    "groupBlocked": "Groupe bloqué",
     "groupReported": "Signalement envoyé",
     "blockedChatError": "Cette conversation n'est plus disponible.",
     "messageEmpty": "Le message ne peut pas être vide.",
@@ -506,7 +493,7 @@
     "createGroupButton": "Créer un Profil de Groupe",
     "title": "Découvrir",
     "radius": "Rayon",
-    "kmAroundYou": "km autour de vous",
+    "kmAroundYou": "{km} km autour de vous",
     "modalTitle": "Rayon de recherche"
   },
   "ForgotPassword": {
@@ -660,5 +647,21 @@
     "uploadFailed": "Le téléversement de la photo a échoué. Veuillez réessayer.",
     "photoRequired": "Veuillez ajouter au moins une photo.",
     "tooManyPhotos": "Vous pouvez ajouter jusqu'à 6 photos."
+  },
+  "GroupValidation": {
+    "membersInvalid": "Le groupe doit compter entre {minMembers} et {maxMembers} membres.",
+    "groupGenderInvalid": "Choisissez un genre valide pour votre groupe.",
+    "ageInvalid": "L'âge des membres doit être compris entre {minAge} et {maxAge} ans.",
+    "ageOrder": "L'âge minimum des membres ne peut pas dépasser l'âge maximum.",
+    "searchGenderInvalid": "Choisissez un genre recherché valide.",
+    "searchAgeInvalid": "L'âge préféré doit être compris entre {minAge} et {maxAge} ans.",
+    "searchAgeOrder": "L'âge préféré minimum ne peut pas dépasser le maximum.",
+    "distanceInvalid": "La distance doit être comprise entre {minDistance} et {maxDistance} km.",
+    "visibilityInvalid": "Choisissez si votre profil est public.",
+    "descriptionTooLong": "La description peut contenir jusqu'à {maxDescription} caractères.",
+    "instagramInvalid": "Les noms d'utilisateur Instagram peuvent contenir jusqu'à 30 lettres, chiffres, points et traits de soulignement, sans point au début ou à la fin ni deux points consécutifs.",
+    "tooManyHandles": "Vous pouvez ajouter jusqu'à {maxHandles} profils Instagram.",
+    "locationInvalid": "Votre position n'a pas pu être lue. Veuillez réessayer.",
+    "termsRequired": "Veuillez accepter les Conditions d'utilisation et les Règles de la communauté."
   }
 }

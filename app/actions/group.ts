@@ -2,7 +2,6 @@
 
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
-import { Gender } from "@prisma/client";
 import { z } from "zod";
 import { getOptionalUserId, requireUserId } from "@/lib/session";
 import { ImageValidationError, validateImage } from "@/lib/validateImage";
@@ -10,33 +9,43 @@ import { processImage } from "@/lib/imageProcessing";
 import { toPublicUrl, upload, withPhotoUrls } from "@/lib/storage";
 import { groupPrefix, isOwnedGroupPhotoKey, newGroupPhotoKey } from "@/lib/storageKeys";
 import { cleanupStorage } from "@/lib/storageCleanup";
-import { type ActionResult, fail } from "@/lib/actionResult";
+import { type ActionResult, fail, ok } from "@/lib/actionResult";
 import { checkRateLimit } from "@/lib/rateLimit";
-import { LOCATION_CHANGE_LIMIT_PER_DAY, parseCoarseLocation } from "@/lib/geo";
+import { LOCATION_CHANGE_LIMIT_PER_DAY } from "@/lib/geo";
+import { MAX_GROUP_PHOTOS } from "@/lib/groupLimits";
+import { parseGroupForm, parsePreferencesForm } from "@/lib/groupSchema";
 
-const MAX_GROUP_PHOTOS = 6;
-
-export async function getGroupByUser() {
+/**
+ * Loads the caller's group. `data: null` means "no group"; a missing session
+ * or a database error is a failure, so a form can never mistake it for one.
+ */
+export async function loadOwnGroup() {
   try {
     const userId = await getOptionalUserId();
 
-    if (!userId) return null;
+    if (!userId) return fail("UNAUTHORIZED");
 
     const group = await prisma.group.findUnique({
       where: { userId: userId },
     });
 
-    if (!group) return null;
-
-    return {
-      ...withPhotoUrls(group),
-      createdAt: group.createdAt.toISOString(),
-      updatedAt: group.updatedAt.toISOString(),
-    };
+    return ok(
+      group && {
+        ...withPhotoUrls(group),
+        createdAt: group.createdAt.toISOString(),
+        updatedAt: group.updatedAt.toISOString(),
+      },
+    );
   } catch (error) {
-    console.error("Connection error in getGroupByUser:", error);
-    return null;
+    console.error("Error loading own group:", error);
+    return fail("INTERNAL");
   }
+}
+
+/** The caller's group, or null when there is none or it could not be loaded. */
+export async function getGroupByUser() {
+  const result = await loadOwnGroup();
+  return result.ok ? result.data : null;
 }
 
 // Values the client echoes back for photos it wants to keep. They are only
@@ -55,12 +64,17 @@ const ExistingPhotosSchema = z.array(z.string().max(2048)).max(50);
  *  - Photos removed by this edit are deleted from storage after the DB write.
  *
  * Location (S4): latitude/longitude are rounded to STORED_PRECISION_DECIMALS
- * on the server (lib/geo.ts). A change of the stored location is limited to
+ * on the server (lib/geo.ts). An existing group saved without coordinates
+ * keeps its stored location. A change of the stored location is limited to
  * LOCATION_CHANGE_LIMIT_PER_DAY per group (RATE_LIMITED, messageKey
  * "locationChangeLimit").
  *
- * @returns ActionResult on failure; `messageKey` is a key in the "ImageUpload"
- * namespace for photo errors.
+ * Fields: validated by lib/groupSchema.ts. `agreedToTerms` must be "true" to
+ * create a group.
+ *
+ * @returns ActionResult on failure; `messageKey` is a key in the
+ * "GroupValidation" namespace for field errors and in "ImageUpload" for photo
+ * errors.
  */
 export async function createGroupAction(formData: FormData, locale: string): Promise<ActionResult> {
   let userId: string;
@@ -70,34 +84,27 @@ export async function createGroupAction(formData: FormData, locale: string): Pro
     return fail("UNAUTHORIZED");
   }
 
-  const membersCount = Number(formData.get("membersCount")) || 1;
-  const groupGender = (formData.get("groupGender") as Gender) || "MIXED";
-  const ageMin = Number(formData.get("ageMin")) || 18;
-  const ageMax = Number(formData.get("ageMax")) || 30;
+  // Every field is validated before anything is uploaded, written or counted.
+  const parsed = parseGroupForm(formData);
+  if (!parsed.ok) return fail("VALIDATION", parsed.messageKey);
+  const {
+    membersCount,
+    groupGender,
+    ageMin,
+    ageMax,
+    searchGender,
+    searchAgeMin,
+    searchAgeMax,
+    maxDistance,
+    publicProfile,
+    description,
+    instagram,
+    location,
+  } = parsed.data;
 
-  const searchGender = (formData.get("searchGender") as Gender) || "MIXED";
-  const searchAgeMin = Number(formData.get("searchAgeMin")) || 18;
-  const searchAgeMax = Number(formData.get("searchAgeMax")) || 35;
-  const maxDistance = Number(formData.get("maxDistance")) || 10;
-
-  // S4: coordinates are validated and coarsened to STORED_PRECISION_DECIMALS
-  // here, on the server. Missing or invalid values store no location.
-  const location = parseCoarseLocation(formData.get("latitude"), formData.get("longitude"));
+  // S4: parseGroupForm coarsens to STORED_PRECISION_DECIMALS on the server.
   const latitude = location?.latitude ?? null;
   const longitude = location?.longitude ?? null;
-
-  const publicProfile = ["true", "on", "1"].includes(
-    String(formData.get("publicProfile")),
-  );
-
-  const description = String(formData.get("description") || "");
-
-  const instagram: string[] = [];
-  for (const [key, value] of formData.entries()) {
-    if (key.startsWith("instagram")) {
-      instagram.push(String(value).replace("@", ""));
-    }
-  }
 
   const requested = ExistingPhotosSchema.safeParse(formData.getAll("existingPhotos"));
   if (!requested.success) return fail("VALIDATION", "invalid");
@@ -117,6 +124,8 @@ export async function createGroupAction(formData: FormData, locale: string): Pro
     console.error("Error loading group for edit:", error);
     return fail("INTERNAL");
   }
+
+  if (!existing && formData.get("agreedToTerms") !== "true") return fail("VALIDATION", "termsRequired");
 
   // Keep = stored photos the client asked to keep, in their stored order.
   // Never trust the client list itself (S6).
@@ -201,10 +210,8 @@ export async function createGroupAction(formData: FormData, locale: string): Pro
         description,
         instagram,
         photos: finalPhotos,
-        // Geolocation is optional at profile creation time. Groups without
-        // coordinates are skipped by the discovery distance filter.
-        latitude,
-        longitude,
+        // Without submitted coordinates the stored location is not written.
+        ...(location ? { latitude, longitude } : {}),
       },
       create: {
         id: groupId,
@@ -221,6 +228,8 @@ export async function createGroupAction(formData: FormData, locale: string): Pro
         description,
         instagram,
         photos: finalPhotos,
+        // Geolocation is optional at profile creation time. Groups without
+        // coordinates are skipped by the discovery distance filter.
         latitude,
         longitude,
       },
@@ -242,6 +251,33 @@ export async function createGroupAction(formData: FormData, locale: string): Pro
   }
 
   redirect(`/${locale}/search-groups`);
+}
+
+/**
+ * Saves the search preferences of the caller's group. Only searchGender,
+ * searchAgeMin, searchAgeMax and maxDistance are written.
+ *
+ * @returns NOT_FOUND without a group; `messageKey` of a VALIDATION error is a
+ * key in the "GroupValidation" namespace.
+ */
+export async function updatePreferencesAction(formData: FormData): Promise<ActionResult> {
+  let userId: string;
+  try {
+    userId = await requireUserId();
+  } catch {
+    return fail("UNAUTHORIZED");
+  }
+
+  const parsed = parsePreferencesForm(formData);
+  if (!parsed.ok) return fail("VALIDATION", parsed.messageKey);
+
+  try {
+    const { count } = await prisma.group.updateMany({ where: { userId }, data: parsed.data });
+    return count === 0 ? fail("NOT_FOUND") : ok();
+  } catch (error) {
+    console.error("Error saving preferences:", error);
+    return fail("INTERNAL");
+  }
 }
 
 /**
