@@ -69,6 +69,17 @@ export function assertSafeTestDb(
     );
   }
 
+  // pg reads these from the query string and lets them override the host above.
+  const override = [...url.searchParams.keys()].find((key) =>
+    ["host", "hostaddr"].includes(key.toLowerCase()),
+  );
+  if (override !== undefined) {
+    throw new UnsafeTestDatabaseError(
+      `Refusing to run tests: ${varName} can override the checked host. ` +
+        `Remove the "${override}" query parameter.`,
+    );
+  }
+
   const dbName = decodeURIComponent(url.pathname.replace(/^\//, ""));
   if (!dbName.endsWith("_test")) {
     throw new UnsafeTestDatabaseError(
