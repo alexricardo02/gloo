@@ -660,5 +660,21 @@
     "uploadFailed": "Le téléversement de la photo a échoué. Veuillez réessayer.",
     "photoRequired": "Veuillez ajouter au moins une photo.",
     "tooManyPhotos": "Vous pouvez ajouter jusqu'à 6 photos."
+  },
+  "GroupValidation": {
+    "membersInvalid": "Le groupe doit compter entre {minMembers} et {maxMembers} membres.",
+    "groupGenderInvalid": "Choisissez un genre valide pour votre groupe.",
+    "ageInvalid": "L'âge des membres doit être compris entre {minAge} et {maxAge} ans.",
+    "ageOrder": "L'âge minimum des membres ne peut pas dépasser l'âge maximum.",
+    "searchGenderInvalid": "Choisissez un genre recherché valide.",
+    "searchAgeInvalid": "L'âge préféré doit être compris entre {minAge} et {maxAge} ans.",
+    "searchAgeOrder": "L'âge préféré minimum ne peut pas dépasser le maximum.",
+    "distanceInvalid": "La distance doit être comprise entre {minDistance} et {maxDistance} km.",
+    "visibilityInvalid": "Choisissez si votre profil est public.",
+    "descriptionTooLong": "La description peut contenir jusqu'à {maxDescription} caractères.",
+    "instagramInvalid": "Les noms d'utilisateur Instagram peuvent contenir jusqu'à 30 lettres, chiffres, points et traits de soulignement, sans point au début ou à la fin ni deux points consécutifs.",
+    "tooManyHandles": "Vous pouvez ajouter jusqu'à {maxHandles} profils Instagram.",
+    "locationInvalid": "Votre position n'a pas pu être lue. Veuillez réessayer.",
+    "termsRequired": "Veuillez accepter les Conditions d'utilisation et les Règles de la communauté."
   }
 }

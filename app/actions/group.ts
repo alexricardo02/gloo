@@ -2,7 +2,6 @@
 
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
-import { Gender } from "@prisma/client";
 import { z } from "zod";
 import { getOptionalUserId, requireUserId } from "@/lib/session";
 import { ImageValidationError, validateImage } from "@/lib/validateImage";
@@ -12,9 +11,9 @@ import { groupPrefix, isOwnedGroupPhotoKey, newGroupPhotoKey } from "@/lib/stora
 import { cleanupStorage } from "@/lib/storageCleanup";
 import { type ActionResult, fail } from "@/lib/actionResult";
 import { checkRateLimit } from "@/lib/rateLimit";
-import { LOCATION_CHANGE_LIMIT_PER_DAY, parseCoarseLocation } from "@/lib/geo";
-
-const MAX_GROUP_PHOTOS = 6;
+import { LOCATION_CHANGE_LIMIT_PER_DAY } from "@/lib/geo";
+import { MAX_GROUP_PHOTOS } from "@/lib/groupLimits";
+import { parseGroupForm } from "@/lib/groupSchema";
 
 export async function getGroupByUser() {
   try {
@@ -59,8 +58,12 @@ const ExistingPhotosSchema = z.array(z.string().max(2048)).max(50);
  * LOCATION_CHANGE_LIMIT_PER_DAY per group (RATE_LIMITED, messageKey
  * "locationChangeLimit").
  *
- * @returns ActionResult on failure; `messageKey` is a key in the "ImageUpload"
- * namespace for photo errors.
+ * Fields: validated by lib/groupSchema.ts. `agreedToTerms` must be "true" to
+ * create a group.
+ *
+ * @returns ActionResult on failure; `messageKey` is a key in the
+ * "GroupValidation" namespace for field errors and in "ImageUpload" for photo
+ * errors.
  */
 export async function createGroupAction(formData: FormData, locale: string): Promise<ActionResult> {
   let userId: string;
@@ -70,34 +73,27 @@ export async function createGroupAction(formData: FormData, locale: string): Pro
     return fail("UNAUTHORIZED");
   }
 
-  const membersCount = Number(formData.get("membersCount")) || 1;
-  const groupGender = (formData.get("groupGender") as Gender) || "MIXED";
-  const ageMin = Number(formData.get("ageMin")) || 18;
-  const ageMax = Number(formData.get("ageMax")) || 30;
+  // Every field is validated before anything is uploaded, written or counted.
+  const parsed = parseGroupForm(formData);
+  if (!parsed.ok) return fail("VALIDATION", parsed.messageKey);
+  const {
+    membersCount,
+    groupGender,
+    ageMin,
+    ageMax,
+    searchGender,
+    searchAgeMin,
+    searchAgeMax,
+    maxDistance,
+    publicProfile,
+    description,
+    instagram,
+    location,
+  } = parsed.data;
 
-  const searchGender = (formData.get("searchGender") as Gender) || "MIXED";
-  const searchAgeMin = Number(formData.get("searchAgeMin")) || 18;
-  const searchAgeMax = Number(formData.get("searchAgeMax")) || 35;
-  const maxDistance = Number(formData.get("maxDistance")) || 10;
-
-  // S4: coordinates are validated and coarsened to STORED_PRECISION_DECIMALS
-  // here, on the server. Missing or invalid values store no location.
-  const location = parseCoarseLocation(formData.get("latitude"), formData.get("longitude"));
+  // S4: parseGroupForm coarsens to STORED_PRECISION_DECIMALS on the server.
   const latitude = location?.latitude ?? null;
   const longitude = location?.longitude ?? null;
-
-  const publicProfile = ["true", "on", "1"].includes(
-    String(formData.get("publicProfile")),
-  );
-
-  const description = String(formData.get("description") || "");
-
-  const instagram: string[] = [];
-  for (const [key, value] of formData.entries()) {
-    if (key.startsWith("instagram")) {
-      instagram.push(String(value).replace("@", ""));
-    }
-  }
 
   const requested = ExistingPhotosSchema.safeParse(formData.getAll("existingPhotos"));
   if (!requested.success) return fail("VALIDATION", "invalid");
@@ -117,6 +113,8 @@ export async function createGroupAction(formData: FormData, locale: string): Pro
     console.error("Error loading group for edit:", error);
     return fail("INTERNAL");
   }
+
+  if (!existing && formData.get("agreedToTerms") !== "true") return fail("VALIDATION", "termsRequired");
 
   // Keep = stored photos the client asked to keep, in their stored order.
   // Never trust the client list itself (S6).

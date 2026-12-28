@@ -6,10 +6,12 @@ import { useLocale } from "next-intl";
 import { getGroupByUser, createGroupAction } from "@/app/actions/group";
 import { ArrowLeft, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { GROUP_LIMIT_VALUES, MAX_AGE, MAX_DISTANCE_KM, MIN_AGE, MIN_DISTANCE_KM } from "@/lib/groupLimits";
 
 export default function PreferencesPage() {
   const router = useRouter();
   const t = useTranslations("Preferences");
+  const tValidation = useTranslations("GroupValidation");
   const locale = useLocale();
 
   const [searchGender, setSearchGender] = useState("MIXED");
@@ -31,6 +33,12 @@ export default function PreferencesPage() {
     }
     loadPreferences();
   }, []);
+
+  function errorText(messageKey?: string) {
+    if (messageKey === "locationChangeLimit") return t("locationChangeLimit");
+    if (messageKey && tValidation.has(messageKey)) return tValidation(messageKey, GROUP_LIMIT_VALUES);
+    return t("saveError");
+  }
 
   async function handleSave() {
     if (loading) return;
@@ -72,7 +80,7 @@ export default function PreferencesPage() {
             formData.append("longitude", String(position.coords.longitude));
             const result = await createGroupAction(formData, locale);
             if (result && !result.ok) {
-              alert(result.messageKey === "locationChangeLimit" ? t("locationChangeLimit") : t("saveError"));
+              alert(errorText(result.messageKey));
               return;
             }
           } catch (err: unknown) {
@@ -94,7 +102,7 @@ export default function PreferencesPage() {
           createGroupAction(formData, locale)
             .then((result) => {
               if (result && !result.ok) {
-                alert(result.messageKey === "locationChangeLimit" ? t("locationChangeLimit") : t("saveError"));
+                alert(errorText(result.messageKey));
               }
             })
             .catch((err: unknown) => {
@@ -188,15 +196,15 @@ export default function PreferencesPage() {
             <div
               className="absolute h-1 bg-primary rounded-lg"
               style={{
-                left: `${((searchAgeMin - 18) / 32) * 100}%`,
-                right: `${100 - ((searchAgeMax - 18) / 32) * 100}%`
+                left: `${((searchAgeMin - MIN_AGE) / (MAX_AGE - MIN_AGE)) * 100}%`,
+                right: `${100 - ((searchAgeMax - MIN_AGE) / (MAX_AGE - MIN_AGE)) * 100}%`
               }}
             ></div>
 
             <input
               type="range"
-              min="18"
-              max="50"
+              min={MIN_AGE}
+              max={MAX_AGE}
               value={searchAgeMin}
               onChange={(e) => setSearchAgeMin(Math.min(Number(e.target.value), searchAgeMax - 1))}
               className="absolute w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:border-none cursor-pointer"
@@ -204,8 +212,8 @@ export default function PreferencesPage() {
 
             <input
               type="range"
-              min="18"
-              max="50"
+              min={MIN_AGE}
+              max={MAX_AGE}
               value={searchAgeMax}
               onChange={(e) => setSearchAgeMax(Math.max(Number(e.target.value), searchAgeMin + 1))}
               className="absolute w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:border-none cursor-pointer"
@@ -225,15 +233,15 @@ export default function PreferencesPage() {
           <input
             type="range"
             data-testid="preferences-radius"
-            min="1"
-            max="50"
+            min={MIN_DISTANCE_KM}
+            max={MAX_DISTANCE_KM}
             value={maxDistance}
             onChange={(e) => setMaxDistance(Number(e.target.value))}
             className="w-full accent-primary h-1 bg-muted rounded-lg appearance-none cursor-pointer"
           />
           <div className="flex justify-between text-[11px] font-semibold text-muted-foreground">
-            <span>1 km</span>
-            <span>50 km</span>
+            <span>{MIN_DISTANCE_KM} km</span>
+            <span>{MAX_DISTANCE_KM} km</span>
           </div>
         </div>
 

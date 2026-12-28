@@ -660,5 +660,21 @@
     "uploadFailed": "No se pudo subir la foto. Inténtalo de nuevo.",
     "photoRequired": "Añade al menos una foto.",
     "tooManyPhotos": "Puedes añadir hasta 6 fotos."
+  },
+  "GroupValidation": {
+    "membersInvalid": "El grupo debe tener entre {minMembers} y {maxMembers} miembros.",
+    "groupGenderInvalid": "Elige un género válido para tu grupo.",
+    "ageInvalid": "Las edades de los miembros deben estar entre {minAge} y {maxAge}.",
+    "ageOrder": "La edad mínima de los miembros no puede ser mayor que la máxima.",
+    "searchGenderInvalid": "Elige un género de búsqueda válido.",
+    "searchAgeInvalid": "Las edades preferidas deben estar entre {minAge} y {maxAge}.",
+    "searchAgeOrder": "La edad mínima preferida no puede ser mayor que la máxima.",
+    "distanceInvalid": "La distancia debe estar entre {minDistance} y {maxDistance} km.",
+    "visibilityInvalid": "Elige si tu perfil es público.",
+    "descriptionTooLong": "La descripción puede tener hasta {maxDescription} caracteres.",
+    "instagramInvalid": "Los usuarios de Instagram pueden tener hasta 30 letras, números, puntos y guiones bajos, sin punto al principio o al final ni dos puntos seguidos.",
+    "tooManyHandles": "Puedes añadir hasta {maxHandles} perfiles de Instagram.",
+    "locationInvalid": "No se ha podido leer tu ubicación. Inténtalo de nuevo.",
+    "termsRequired": "Acepta los Términos de Servicio y las Normas de la Comunidad."
   }
 }

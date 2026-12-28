@@ -804,5 +804,21 @@
     "uploadFailed": "Das Hochladen des Fotos ist fehlgeschlagen. Bitte versuche es erneut.",
     "photoRequired": "Bitte füge mindestens ein Foto hinzu.",
     "tooManyPhotos": "Du kannst bis zu 6 Fotos hinzufügen."
+  },
+  "GroupValidation": {
+    "membersInvalid": "Die Gruppe muss {minMembers} bis {maxMembers} Mitglieder haben.",
+    "groupGenderInvalid": "Wähle ein gültiges Geschlecht für deine Gruppe.",
+    "ageInvalid": "Die Mitglieder müssen zwischen {minAge} und {maxAge} Jahre alt sein.",
+    "ageOrder": "Das Mindestalter der Mitglieder darf nicht über dem Höchstalter liegen.",
+    "searchGenderInvalid": "Wähle ein gültiges gesuchtes Geschlecht.",
+    "searchAgeInvalid": "Das bevorzugte Alter muss zwischen {minAge} und {maxAge} liegen.",
+    "searchAgeOrder": "Das bevorzugte Mindestalter darf nicht über dem Höchstalter liegen.",
+    "distanceInvalid": "Die Entfernung muss zwischen {minDistance} und {maxDistance} km liegen.",
+    "visibilityInvalid": "Wähle, ob dein Profil öffentlich ist.",
+    "descriptionTooLong": "Die Beschreibung darf höchstens {maxDescription} Zeichen lang sein.",
+    "instagramInvalid": "Instagram-Namen dürfen bis zu 30 Buchstaben, Zahlen, Punkte und Unterstriche enthalten, ohne Punkt am Anfang oder Ende und ohne zwei Punkte hintereinander.",
+    "tooManyHandles": "Du kannst bis zu {maxHandles} Instagram-Profile hinzufügen.",
+    "locationInvalid": "Dein Standort konnte nicht gelesen werden. Bitte versuche es erneut.",
+    "termsRequired": "Bitte akzeptiere die Nutzungsbedingungen und die Community-Richtlinien."
   }
 }

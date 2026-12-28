@@ -6,12 +6,25 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { createGroupAction, getGroupByUser } from "@/app/actions/group";
 import { Plus, X, Lock } from "lucide-react";
+import {
+  GROUP_LIMIT_VALUES,
+  MAX_AGE,
+  MAX_DESCRIPTION_LENGTH,
+  MAX_DISTANCE_KM,
+  MAX_GROUP_PHOTOS,
+  MAX_INSTAGRAM_HANDLES,
+  MAX_MEMBERS,
+  MIN_AGE,
+  MIN_DISTANCE_KM,
+  MIN_MEMBERS,
+} from "@/lib/groupLimits";
 
 export default function CreateGroupPage() {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations("CreateGroup");
   const tUpload = useTranslations("ImageUpload");
+  const tValidation = useTranslations("GroupValidation");
   const searchParams = useSearchParams();
 
   const [membersCount, setMembersCount] = useState(4);
@@ -103,7 +116,7 @@ export default function CreateGroupPage() {
     if (!e.target.files) return;
 
     const selectedFiles = Array.from(e.target.files);
-    const availableSlots = 6 - (existingPhotos.length + photos.length);
+    const availableSlots = MAX_GROUP_PHOTOS - (existingPhotos.length + photos.length);
     if (availableSlots <= 0) return;
 
     const filesToProcess = selectedFiles.slice(0, availableSlots);
@@ -205,23 +218,23 @@ export default function CreateGroupPage() {
       navigator.geolocation.getCurrentPosition(
         async (position) => {
           try {
-            formData.append("latitude", position.coords.latitude.toString());
-            formData.append("longitude", position.coords.longitude.toString());
+            formData.set("latitude", position.coords.latitude.toString());
+            formData.set("longitude", position.coords.longitude.toString());
 
-            formData.append("membersCount", membersCount.toString());
-            formData.append("ageMin", ageMin.toString());
-            formData.append("ageMax", ageMax.toString());
-            formData.append("searchGender", searchGender);
-            formData.append("searchAgeMin", searchAgeMin.toString());
-            formData.append("searchAgeMax", searchAgeMax.toString());
-            formData.append("maxDistance", maxDistance.toString());
-            formData.append(
+            formData.set("membersCount", membersCount.toString());
+            formData.set("ageMin", ageMin.toString());
+            formData.set("ageMax", ageMax.toString());
+            formData.set("searchGender", searchGender);
+            formData.set("searchAgeMin", searchAgeMin.toString());
+            formData.set("searchAgeMax", searchAgeMax.toString());
+            formData.set("maxDistance", maxDistance.toString());
+            formData.set(
               "publicProfile",
               formData.get("publicProfile") ? "true" : "false"
             );
 
-            formData.append("description", description.trim());
-            formData.append("agreedToTerms", agreed ? "true" : "false");
+            formData.set("description", description);
+            formData.set("agreedToTerms", agreed ? "true" : "false");
 
 
             const result = await createGroupAction(formData, locale);
@@ -229,9 +242,11 @@ export default function CreateGroupPage() {
               alert(
                 result.messageKey === "locationChangeLimit"
                   ? t("locationChangeLimit")
-                  : result.messageKey && tUpload.has(result.messageKey)
-                    ? tUpload(result.messageKey)
-                    : t("error"),
+                  : result.messageKey && tValidation.has(result.messageKey)
+                    ? tValidation(result.messageKey, GROUP_LIMIT_VALUES)
+                    : result.messageKey && tUpload.has(result.messageKey)
+                      ? tUpload(result.messageKey)
+                      : t("error"),
               );
               return;
             }
@@ -316,11 +331,11 @@ export default function CreateGroupPage() {
             multiple
             className="hidden"
             onChange={handleFileChange}
-            disabled={displayPhotos.length >= 6}
+            disabled={displayPhotos.length >= MAX_GROUP_PHOTOS}
           />
 
           <div className="grid grid-cols-3 gap-3">
-            {Array.from({ length: 6 }).map((_, index) => {
+            {Array.from({ length: MAX_GROUP_PHOTOS }).map((_, index) => {
               const currentPhoto = displayPhotos[index];
 
               if (currentPhoto) {
@@ -384,7 +399,8 @@ export default function CreateGroupPage() {
             <div className="flex items-center gap-3 bg-background border border-border p-1.5 rounded-full">
               <button
                 type="button"
-                onClick={() => setMembersCount(Math.max(1, membersCount - 1))}
+                // A stored value above the cap drops to it, so old groups can be saved.
+                onClick={() => setMembersCount(Math.max(MIN_MEMBERS, Math.min(MAX_MEMBERS, membersCount - 1)))}
                 aria-label="Decrease members"
                 className="w-11 h-11 bg-primary/15 text-primary rounded-full 
                            flex items-center justify-center font-black hover:bg-primary/25 text-lg cursor-pointer transition-colors"
@@ -399,10 +415,12 @@ export default function CreateGroupPage() {
               <button
                 type="button"
                 onClick={() => setMembersCount(membersCount + 1)}
+                disabled={membersCount >= MAX_MEMBERS}
                 aria-label="Increase members"
                 className="w-11 h-11 bg-primary text-on-primary rounded-full 
                            flex items-center justify-center font-black 
-                           shadow-md hover:opacity-90 text-lg cursor-pointer transition-opacity"
+                           shadow-md hover:opacity-90 text-lg cursor-pointer transition-opacity
+                           disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 +
               </button>
@@ -453,16 +471,16 @@ export default function CreateGroupPage() {
               <div
                 className="absolute h-1 bg-primary rounded-lg"
                 style={{
-                  left: `${((ageMin - 18) / 32) * 100}%`,
-                  right: `${100 - ((ageMax - 18) / 32) * 100}%`
+                  left: `${((ageMin - MIN_AGE) / (MAX_AGE - MIN_AGE)) * 100}%`,
+                  right: `${100 - ((ageMax - MIN_AGE) / (MAX_AGE - MIN_AGE)) * 100}%`
                 }}
               ></div>
 
               <input
                 type="range"
                 name="ageMin"
-                min="18"
-                max="50"
+                min={MIN_AGE}
+                max={MAX_AGE}
                 value={ageMin}
                 onChange={(e) => setAgeMin(Math.min(Number(e.target.value), ageMax - 1))}
                 className="absolute w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:border-none"
@@ -471,8 +489,8 @@ export default function CreateGroupPage() {
               <input
                 type="range"
                 name="ageMax"
-                min="18"
-                max="50"
+                min={MIN_AGE}
+                max={MAX_AGE}
                 value={ageMax}
                 onChange={(e) => setAgeMax(Math.max(Number(e.target.value), ageMin + 1))}
                 className="absolute w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:border-none"
@@ -538,16 +556,16 @@ export default function CreateGroupPage() {
               <div
                 className="absolute h-1 bg-secondary rounded-lg"
                 style={{
-                  left: `${((searchAgeMin - 18) / 32) * 100}%`,
-                  right: `${100 - ((searchAgeMax - 18) / 32) * 100}%`
+                  left: `${((searchAgeMin - MIN_AGE) / (MAX_AGE - MIN_AGE)) * 100}%`,
+                  right: `${100 - ((searchAgeMax - MIN_AGE) / (MAX_AGE - MIN_AGE)) * 100}%`
                 }}
               ></div>
 
               <input
                 type="range"
                 name="searchAgeMin"
-                min="18"
-                max="50"
+                min={MIN_AGE}
+                max={MAX_AGE}
                 value={searchAgeMin}
                 onChange={(e) => setSearchAgeMin(Math.min(Number(e.target.value), searchAgeMax - 1))}
                 className="absolute w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-secondary [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-secondary [&::-moz-range-thumb]:border-none"
@@ -556,8 +574,8 @@ export default function CreateGroupPage() {
               <input
                 type="range"
                 name="searchAgeMax"
-                min="18"
-                max="50"
+                min={MIN_AGE}
+                max={MAX_AGE}
                 value={searchAgeMax}
                 onChange={(e) => setSearchAgeMax(Math.max(Number(e.target.value), searchAgeMin + 1))}
                 className="absolute w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-secondary [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-secondary [&::-moz-range-thumb]:border-none"
@@ -576,8 +594,8 @@ export default function CreateGroupPage() {
             <input
               type="range"
               name="maxDistance"
-              min="1"
-              max="50"
+              min={MIN_DISTANCE_KM}
+              max={MAX_DISTANCE_KM}
               value={maxDistance}
               onChange={(e) => setMaxDistance(Number(e.target.value))}
               className="w-full accent-secondary h-1 bg-muted rounded-lg appearance-none cursor-pointer"
@@ -648,7 +666,8 @@ export default function CreateGroupPage() {
           <button
             type="button"
             onClick={addInstagram}
-            className="w-full bg-[#FF55A5]/20 text-[#FF55A5] font-bold py-3 rounded-xl hover:bg-[#FF55A5]/30 transition"
+            disabled={instagramLinks.length >= MAX_INSTAGRAM_HANDLES}
+            className="w-full bg-[#FF55A5]/20 text-[#FF55A5] font-bold py-3 rounded-xl hover:bg-[#FF55A5]/30 transition disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {t("addInstagram")}
           </button>
@@ -662,14 +681,14 @@ export default function CreateGroupPage() {
           <div className="relative">
             <textarea
               name="description"
-              maxLength={200}
+              maxLength={MAX_DESCRIPTION_LENGTH}
               placeholder={t("descriptionPlaceholder")}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full bg-card border border-border rounded-[1.5rem] p-5 text-sm text-foreground placeholder:text-muted-foreground/50 h-32 focus:outline-none focus:border-primary transition-all"
             />
             <span className="absolute bottom-3 right-5 text-[10px] text-muted-foreground">
-              {description.length}/200
+              {description.length}/{MAX_DESCRIPTION_LENGTH}
             </span>
           </div>
         </div>

@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { createGroupAction } from "@/app/actions/group";
 import { coarsenCoordinate, LOCATION_CHANGE_LIMIT_PER_DAY } from "@/lib/geo";
 import { sessionCookiesFor } from "./helpers/session";
+import { validGroupForm } from "../helpers/groupForm";
 
 /**
  * S4 on the local test DB: coordinates are coarsened when a group is saved,
@@ -52,7 +53,7 @@ async function hostWithGroup(lat: number | null = null, lon: number | null = nul
 
 /** The form the preferences page submits (keeps the stored photo). */
 function form(photo: string, latitude: string, longitude: string) {
-  const data = new FormData();
+  const data = validGroupForm();
   data.append("existingPhotos", photo);
   data.append("latitude", latitude);
   data.append("longitude", longitude);
@@ -74,12 +75,16 @@ describe("createGroupAction stores coarsened coordinates", () => {
     expect(await stored(h.groupId)).toEqual({ latitude: 49.99, longitude: -8.25 });
   });
 
-  it("stores no location for invalid or out-of-range input", async () => {
+  it("rejects invalid or out-of-range input and keeps the stored location", async () => {
     const h = await hostWithGroup(50, 8);
     vi.mocked(cookies).mockResolvedValue((await sessionCookiesFor(h.userId)) as never);
 
-    await createGroupAction(form(h.photo, "91", "8"), "en");
-    expect(await stored(h.groupId)).toEqual({ latitude: null, longitude: null });
+    expect(await createGroupAction(form(h.photo, "91", "8"), "en")).toEqual({
+      ok: false,
+      code: "VALIDATION",
+      messageKey: "locationInvalid",
+    });
+    expect(await stored(h.groupId)).toEqual({ latitude: 50, longitude: 8 });
   });
 });
 
