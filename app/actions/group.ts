@@ -9,33 +9,43 @@ import { processImage } from "@/lib/imageProcessing";
 import { toPublicUrl, upload, withPhotoUrls } from "@/lib/storage";
 import { groupPrefix, isOwnedGroupPhotoKey, newGroupPhotoKey } from "@/lib/storageKeys";
 import { cleanupStorage } from "@/lib/storageCleanup";
-import { type ActionResult, fail } from "@/lib/actionResult";
+import { type ActionResult, fail, ok } from "@/lib/actionResult";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { LOCATION_CHANGE_LIMIT_PER_DAY } from "@/lib/geo";
 import { MAX_GROUP_PHOTOS } from "@/lib/groupLimits";
 import { parseGroupForm } from "@/lib/groupSchema";
 
-export async function getGroupByUser() {
+/**
+ * Loads the caller's group. `data: null` means "no group"; a missing session
+ * or a database error is a failure, so a form can never mistake it for one.
+ */
+export async function loadOwnGroup() {
   try {
     const userId = await getOptionalUserId();
 
-    if (!userId) return null;
+    if (!userId) return fail("UNAUTHORIZED");
 
     const group = await prisma.group.findUnique({
       where: { userId: userId },
     });
 
-    if (!group) return null;
-
-    return {
-      ...withPhotoUrls(group),
-      createdAt: group.createdAt.toISOString(),
-      updatedAt: group.updatedAt.toISOString(),
-    };
+    return ok(
+      group && {
+        ...withPhotoUrls(group),
+        createdAt: group.createdAt.toISOString(),
+        updatedAt: group.updatedAt.toISOString(),
+      },
+    );
   } catch (error) {
-    console.error("Connection error in getGroupByUser:", error);
-    return null;
+    console.error("Error loading own group:", error);
+    return fail("INTERNAL");
   }
+}
+
+/** The caller's group, or null when there is none or it could not be loaded. */
+export async function getGroupByUser() {
+  const result = await loadOwnGroup();
+  return result.ok ? result.data : null;
 }
 
 // Values the client echoes back for photos it wants to keep. They are only

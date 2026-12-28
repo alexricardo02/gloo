@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { createGroupAction, getGroupByUser } from "@/app/actions/group";
+import { createGroupAction, loadOwnGroup } from "@/app/actions/group";
 import { Plus, X, Lock, MapPin } from "lucide-react";
 import {
   GROUP_LIMIT_VALUES,
@@ -38,6 +38,7 @@ export default function CreateGroupPage() {
   const [searchAgeMax, setSearchAgeMax] = useState(35);
   const [maxDistance, setMaxDistance] = useState(10);
 
+  const [publicProfile, setPublicProfile] = useState(true);
   const [description, setDescription] = useState("");
   const [agreed, setAgreed] = useState(false);
 
@@ -45,6 +46,9 @@ export default function CreateGroupPage() {
   const [photos, setPhotos] = useState<File[]>([]);
   const [existingPhotos, setExistingPhotos] = useState<string[]>([]);
   const [isEditing, setIsEditing] = useState(false);
+  // Saving is only possible once the stored group (or its absence) is known.
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "failed">("loading");
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   const [showPhotoAlert, setShowPhotoAlert] = useState(false);
 
@@ -161,12 +165,19 @@ export default function CreateGroupPage() {
         searchAgeMin?: number;
         searchAgeMax?: number;
         maxDistance?: number;
+        publicProfile?: boolean;
         description?: string;
         instagram?: string[];
         photos?: string[];
       } | null;
 
-      const existingGroup = (await getGroupByUser()) as SavedGroupData;
+      // A rejected call (network) is a failed load too.
+      const result = await loadOwnGroup().catch(() => null);
+      if (!result?.ok) {
+        setLoadState("failed");
+        return;
+      }
+      const existingGroup = result.data as SavedGroupData;
       if (existingGroup) {
         setIsEditing(true);
         setMembersCount(existingGroup.membersCount ?? 4);
@@ -177,6 +188,7 @@ export default function CreateGroupPage() {
         setSearchAgeMin(existingGroup.searchAgeMin ?? 18);
         setSearchAgeMax(existingGroup.searchAgeMax ?? 35);
         setMaxDistance(existingGroup.maxDistance ?? 10);
+        setPublicProfile(existingGroup.publicProfile ?? true);
         setDescription(existingGroup.description || "");
         if (existingGroup.instagram && existingGroup.instagram.length > 0) {
           setInstagramLinks(existingGroup.instagram);
@@ -186,9 +198,15 @@ export default function CreateGroupPage() {
         }
         setAgreed(true); // Since they already agreed before
       }
+      setLoadState("ready");
     }
     loadData();
-  }, []);
+  }, [loadAttempt]);
+
+  const retryLoad = () => {
+    setLoadState("loading");
+    setLoadAttempt((attempt) => attempt + 1);
+  };
 
 
 
@@ -212,7 +230,7 @@ export default function CreateGroupPage() {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (loading) return;
+    if (loading || loadState !== "ready") return;
 
     if (photos.length === 0 && existingPhotos.length === 0) {
       setShowPhotoAlert(true);
@@ -241,10 +259,7 @@ export default function CreateGroupPage() {
     formData.set("searchAgeMin", searchAgeMin.toString());
     formData.set("searchAgeMax", searchAgeMax.toString());
     formData.set("maxDistance", maxDistance.toString());
-    formData.set(
-      "publicProfile",
-      formData.get("publicProfile") ? "true" : "false"
-    );
+    formData.set("publicProfile", publicProfile ? "true" : "false");
 
     formData.set("description", description);
     formData.set("agreedToTerms", agreed ? "true" : "false");
@@ -652,7 +667,8 @@ export default function CreateGroupPage() {
                 type="checkbox"
                 name="publicProfile"
                 className="sr-only peer"
-                defaultChecked
+                checked={publicProfile}
+                onChange={(e) => setPublicProfile(e.target.checked)}
               />
               <div
                 className="w-10 h-5 bg-muted rounded-full peer-checked:bg-primary 
@@ -757,6 +773,7 @@ export default function CreateGroupPage() {
               type="checkbox"
               checked={agreed}
               onChange={(e) => setAgreed(e.target.checked)}
+              disabled={loadState !== "ready"}
               className="mt-1 accent-primary cursor-pointer"
             />
 
@@ -786,21 +803,36 @@ export default function CreateGroupPage() {
             </p>
           </div>
 
-          <button
-            type="submit"
-            data-testid="create-group-submit"
-            disabled={!agreed || loading}
-            className={`w-full font-black py-5 rounded-[1.5rem] text-sm uppercase tracking-[0.2em] transition-all min-h-[48px] ${agreed
-                ? "bg-accent text-on-accent hover:opacity-90 active:scale-[0.99] shadow-lg shadow-accent/20 cursor-pointer"
-                : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
-              }`}
-          >
-            {loading
-              ? t("saving")
-              : isEditing
-                ? t("updateProfile")
-                : t("createGroupButton")}
-          </button>
+          {loadState === "failed" ? (
+            <div role="alert" className="text-center space-y-3">
+              <p className="text-xs text-muted-foreground">{t("loadError")}</p>
+              <button
+                type="button"
+                data-testid="load-retry-btn"
+                onClick={retryLoad}
+                className="w-full min-h-[48px] bg-muted text-foreground font-black py-4 rounded-[1.5rem] text-xs uppercase tracking-[0.2em] cursor-pointer hover:bg-muted/80"
+              >
+                {t("retry")}
+              </button>
+            </div>
+          ) : (
+            <button
+              type="submit"
+              data-testid="create-group-submit"
+              disabled={!agreed || loading || loadState !== "ready"}
+              aria-busy={loadState === "loading"}
+              className={`w-full font-black py-5 rounded-[1.5rem] text-sm uppercase tracking-[0.2em] transition-all min-h-[48px] ${agreed
+                  ? "bg-accent text-on-accent hover:opacity-90 active:scale-[0.99] shadow-lg shadow-accent/20 cursor-pointer"
+                  : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
+                }`}
+            >
+              {loading
+                ? t("saving")
+                : isEditing
+                  ? t("updateProfile")
+                  : t("createGroupButton")}
+            </button>
+          )}
 
           {!isEditing && (
             <div className="text-center pt-2">

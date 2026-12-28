@@ -564,7 +564,9 @@
     "updateLocation": "Meinen Standort aktualisieren",
     "locationPending": "Dein neuer Standort wird beim Speichern übernommen.",
     "locationDenied": "Dein Standort konnte nicht ermittelt werden. Prüfe die Standortfreigabe deines Browsers und versuche es erneut.",
-    "locationUnsupported": "Dein Browser unterstützt keine Standortbestimmung."
+    "locationUnsupported": "Dein Browser unterstützt keine Standortbestimmung.",
+    "loadError": "Deine Gruppe konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+    "retry": "Erneut versuchen"
   },
   "Messages": {
     "emptyDesc": "Matche mit anderen Gruppen im Karussell, um einen Chat zu starten.",
@@ -773,7 +775,9 @@
     "genderDiverse": "Divers",
     "noGroupAlert": "Bitte erstelle zuerst ein Gruppenprofil.",
     "saveError": "Fehler beim Speichern der Einstellungen.",
-    "geolocationError": "Geolokalisierung wird nicht unterstützt."
+    "geolocationError": "Geolokalisierung wird nicht unterstützt.",
+    "loadError": "Deine Gruppe konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+    "retry": "Erneut versuchen"
   },
   "Verify": {
     "title": "Konto verifizieren",

@@ -85,3 +85,45 @@ test('editing saves without geolocation; only "update my location" asks for it',
   expect(alerts).toEqual([]);
   await page.context().close();
 });
+
+test('saving waits for the group to load, and a failed load can be retried', async ({ browser }) => {
+  const page = await signedInPage(browser);
+  // The first server action on this screen is the load; let it fail.
+  let failLoad = true;
+  await page.route('**/en/profile/create-group*', (route) =>
+    failLoad && route.request().method() === 'POST' ? route.abort() : route.fallback(),
+  );
+
+  await page.goto(url('en', '/profile/create-group'));
+  const terms = page.locator('[data-testid="create-group-form"] input[type="checkbox"]').last();
+  await expect(page.getByTestId('load-retry-btn')).toBeVisible();
+  await expect(terms).toBeDisabled();
+  await expect(page.getByTestId('create-group-submit')).toHaveCount(0);
+
+  failLoad = false;
+  await page.getByTestId('load-retry-btn').click();
+  await expect(page.getByTestId('create-group-submit')).toBeEnabled();
+  await page.context().close();
+});
+
+test('a private group opened and saved without changes stays private', async ({ browser }) => {
+  const page = await signedInPage(browser);
+  const visibility = page.locator('input[name="publicProfile"]');
+  const save = async () => {
+    await page.getByTestId('create-group-submit').click();
+    await page.waitForURL('**/en/search-groups');
+  };
+
+  await openEditScreen(page);
+  await page.locator('label:has(input[name="publicProfile"])').click();
+  await expect(visibility).not.toBeChecked();
+  await save();
+
+  await openEditScreen(page);
+  await expect(visibility).not.toBeChecked();
+  await save();
+
+  await openEditScreen(page);
+  await expect(visibility).not.toBeChecked();
+  await page.context().close();
+});

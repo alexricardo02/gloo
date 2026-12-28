@@ -580,7 +580,9 @@
     "updateLocation": "Update my location",
     "locationPending": "Your new location will be applied when you save.",
     "locationDenied": "We couldn't get your location. Check your browser's location permission and try again.",
-    "locationUnsupported": "Your browser doesn't support location."
+    "locationUnsupported": "Your browser doesn't support location.",
+    "loadError": "We couldn't load your group. Check your connection and try again.",
+    "retry": "Try again"
   },
   "Messages": {
     "emptyDesc": "Match with other groups in the carousel to start a conversation.",
@@ -789,7 +791,9 @@
     "genderDiverse": "Diverse",
     "noGroupAlert": "Please create a group profile first.",
     "saveError": "Error saving preferences.",
-    "geolocationError": "Geolocation not supported."
+    "geolocationError": "Geolocation not supported.",
+    "loadError": "We couldn't load your group. Check your connection and try again.",
+    "retry": "Try again"
   },
   "Verify": {
     "title": "Verify your Account",

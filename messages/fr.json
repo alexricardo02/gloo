@@ -257,7 +257,9 @@
     "genderDiverse": "Divers",
     "noGroupAlert": "Veuillez d'abord créer un profil de groupe.",
     "saveError": "Erreur lors de l'enregistrement des préférences.",
-    "geolocationError": "Géolocalisation non prise en charge."
+    "geolocationError": "Géolocalisation non prise en charge.",
+    "loadError": "Impossible de charger votre groupe. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer"
   },
   "Verify": {
     "title": "Vérifiez votre compte",
@@ -449,7 +451,9 @@
     "updateLocation": "Mettre à jour ma position",
     "locationPending": "Votre nouvelle position sera appliquée lors de l'enregistrement.",
     "locationDenied": "Impossible d'obtenir votre position. Vérifiez l'autorisation de localisation de votre navigateur et réessayez.",
-    "locationUnsupported": "Votre navigateur ne prend pas en charge la localisation."
+    "locationUnsupported": "Votre navigateur ne prend pas en charge la localisation.",
+    "loadError": "Impossible de charger votre groupe. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer"
   },
   "Messages": {
     "emptyDesc": "Matchez avec d'autres groupes dans le carrousel pour commencer à discuter.",

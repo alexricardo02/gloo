@@ -257,7 +257,9 @@
     "genderDiverse": "Diverso",
     "noGroupAlert": "Por favor, crea un perfil de grupo primero.",
     "saveError": "Error al guardar las preferencias.",
-    "geolocationError": "Geolocalización no soportada."
+    "geolocationError": "Geolocalización no soportada.",
+    "loadError": "No hemos podido cargar tu grupo. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar"
   },
   "Verify": {
     "title": "Verifica tu Cuenta",
@@ -449,7 +451,9 @@
     "updateLocation": "Actualizar mi ubicación",
     "locationPending": "Tu nueva ubicación se aplicará cuando guardes.",
     "locationDenied": "No hemos podido obtener tu ubicación. Revisa el permiso de ubicación de tu navegador e inténtalo de nuevo.",
-    "locationUnsupported": "Tu navegador no permite obtener la ubicación."
+    "locationUnsupported": "Tu navegador no permite obtener la ubicación.",
+    "loadError": "No hemos podido cargar tu grupo. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar"
   },
   "Messages": {
     "emptyDesc": "Haz match con otros grupos en el carrusel para empezar una conversación.",

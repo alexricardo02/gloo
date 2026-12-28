@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
-import { getGroupByUser, createGroupAction } from "@/app/actions/group";
+import { getGroupByUser, loadOwnGroup, createGroupAction } from "@/app/actions/group";
 import { ArrowLeft, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { GROUP_LIMIT_VALUES, MAX_AGE, MAX_DISTANCE_KM, MIN_AGE, MIN_DISTANCE_KM } from "@/lib/groupLimits";
@@ -20,19 +20,34 @@ export default function PreferencesPage() {
   const [maxDistance, setMaxDistance] = useState(10);
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
+  // Saving is only possible once the stored preferences are known.
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "failed">("loading");
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
     async function loadPreferences() {
-      const group = await getGroupByUser();
+      // A rejected call (network) is a failed load too.
+      const result = await loadOwnGroup().catch(() => null);
+      if (!result?.ok) {
+        setLoadState("failed");
+        return;
+      }
+      const group = result.data;
       if (group) {
         setSearchGender((group.searchGender as string) || "MIXED");
         setSearchAgeMin((group.searchAgeMin as number) ?? 18);
         setSearchAgeMax((group.searchAgeMax as number) ?? 35);
         setMaxDistance((group.maxDistance as number) ?? 10);
       }
+      setLoadState("ready");
     }
     loadPreferences();
-  }, []);
+  }, [loadAttempt]);
+
+  const retryLoad = () => {
+    setLoadState("loading");
+    setLoadAttempt((attempt) => attempt + 1);
+  };
 
   function errorText(messageKey?: string) {
     if (messageKey === "locationChangeLimit") return t("locationChangeLimit");
@@ -41,7 +56,7 @@ export default function PreferencesPage() {
   }
 
   async function handleSave() {
-    if (loading) return;
+    if (loading || loadState !== "ready") return;
     setLoading(true);
 
     const existingGroup = await getGroupByUser();
@@ -245,20 +260,35 @@ export default function PreferencesPage() {
           </div>
         </div>
 
-        <button
-          type="button"
-          data-testid="preferences-save"
-          onClick={handleSave}
-          disabled={loading || saved}
-          className={`w-full min-h-[52px] font-black py-4 rounded-full text-xs uppercase tracking-widest transition-all cursor-pointer ${saved
-              ? "bg-green-500 text-black shadow-md"
-              : loading
-                ? "bg-muted text-muted-foreground cursor-not-allowed opacity-50"
-                : "bg-primary text-on-primary hover:opacity-90 shadow-[0_0_20px_rgba(255,114,94,0.4)] active:scale-95"
-            }`}
-        >
-          {saved ? t("saved") : loading ? t("saving") : t("apply")}
-        </button>
+        {loadState === "failed" ? (
+          <div role="alert" className="text-center space-y-3">
+            <p className="text-xs text-muted-foreground">{t("loadError")}</p>
+            <button
+              type="button"
+              data-testid="load-retry-btn"
+              onClick={retryLoad}
+              className="w-full min-h-[52px] bg-muted text-foreground font-black py-4 rounded-full text-xs uppercase tracking-widest cursor-pointer hover:bg-muted/80"
+            >
+              {t("retry")}
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            data-testid="preferences-save"
+            onClick={handleSave}
+            disabled={loading || saved || loadState !== "ready"}
+            aria-busy={loadState === "loading"}
+            className={`w-full min-h-[52px] font-black py-4 rounded-full text-xs uppercase tracking-widest transition-all cursor-pointer ${saved
+                ? "bg-green-500 text-black shadow-md"
+                : loading
+                  ? "bg-muted text-muted-foreground cursor-not-allowed opacity-50"
+                  : "bg-primary text-on-primary hover:opacity-90 shadow-[0_0_20px_rgba(255,114,94,0.4)] active:scale-95"
+              }`}
+          >
+            {saved ? t("saved") : loading ? t("saving") : t("apply")}
+          </button>
+        )}
       </div>
     </div>
   );

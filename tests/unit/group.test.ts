@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { getGroupByUser, createGroupAction, deleteGroupAction } from '@/app/actions/group';
+import { getGroupByUser, loadOwnGroup, createGroupAction, deleteGroupAction } from '@/app/actions/group';
 import { prisma } from '@/lib/prisma';
 import { getOptionalUserId, requireUserId, UnauthorizedError } from '@/lib/session';
 import { redirect } from 'next/navigation';
@@ -151,6 +151,29 @@ describe('Group Server Actions (Unit Tests)', () => {
       const result = await getGroupByUser();
 
       expect(result).toBeNull();
+    });
+  });
+
+  describe('loadOwnGroup', () => {
+    it('should report a database error as a failure, not as "no group"', async () => {
+      asUser('user-123');
+      vi.mocked(prisma.group.findUnique).mockRejectedValueOnce(new Error('db down'));
+
+      await expect(loadOwnGroup()).resolves.toEqual({ ok: false, code: 'INTERNAL' });
+    });
+
+    it('should report a missing group as a successful load of null', async () => {
+      asUser('user-123');
+      vi.mocked(prisma.group.findUnique).mockResolvedValueOnce(null);
+
+      await expect(loadOwnGroup()).resolves.toEqual({ ok: true, data: null });
+    });
+
+    it('should report a missing session as UNAUTHORIZED, not as "no group"', async () => {
+      asUser(null);
+
+      await expect(loadOwnGroup()).resolves.toEqual({ ok: false, code: 'UNAUTHORIZED' });
+      expect(prisma.group.findUnique).not.toHaveBeenCalled();
     });
   });
 
