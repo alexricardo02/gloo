@@ -5,7 +5,7 @@
  * a localhost "*_test" database. Never reads `.env`.
  *
  *   node scripts/test-db.mjs create    # create the DB inside the gloo-db Docker container
- *   node scripts/test-db.mjs prepare   # sync prisma/schema.prisma into the test DB
+ *   node scripts/test-db.mjs prepare   # WIPE the test DB and rebuild it from prisma/migrations
  *
  * Requires Node >= 22.18 (imports the TypeScript guard via native type stripping).
  */
@@ -13,6 +13,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { parseEnv } from "node:util";
+import pg from "pg";
 
 const [major, minor] = process.versions.node.split(".").map(Number);
 if (major < 22 || (major === 22 && minor < 18)) {
@@ -49,13 +50,23 @@ function create(rawUrl) {
   }
 }
 
+async function withClient(connectionString, fn) {
+  const client = new pg.Client({ connectionString });
+  await client.connect();
+  try {
+    return await fn(client);
+  } finally {
+    await client.end();
+  }
+}
+
 async function prepare(rawUrl) {
-  // NOTE: uses `db push` (not `migrate deploy`) because prisma/migrations
-  // currently drifts from schema.prisma; see README → Testing.
-  // No --accept-data-loss: if a change would drop data, Prisma stops and you
-  // can recreate the disposable test DB instead.
-  console.log("[test-db] Syncing prisma/schema.prisma into the test database (db push)...");
-  const result = spawnSync("npx", ["prisma", "db", "push"], {
+  // The database is disposable, so it is always rebuilt: that also clears
+  // failed migrations, leftovers from other branches and databases that were
+  // created with `db push`.
+  console.log("[test-db] Emptying the test database and applying prisma/migrations (migrate deploy)...");
+  await withClient(rawUrl, (client) => client.query("DROP SCHEMA public CASCADE; CREATE SCHEMA public;"));
+  const result = spawnSync("npx", ["prisma", "migrate", "deploy"], {
     stdio: "inherit",
     shell: process.platform === "win32",
     // Explicit URLs so prisma.config.ts' dotenv can never fall back to .env.
@@ -63,11 +74,22 @@ async function prepare(rawUrl) {
   });
   if (result.status !== 0) process.exit(result.status ?? 1);
 
-  // `db push` never runs raw-SQL migrations: apply the deny-all RLS migration
-  // so tests run against the same lockdown as production.
-  const { applyRlsLockdown } = await import("../tests/applyRlsLockdown.ts");
-  await applyRlsLockdown(rawUrl);
-  console.log("[test-db] Applied the deny-all RLS migration.");
+  // Checked here and not in a test: rlsMigration.test.ts enables RLS on the
+  // shared database, which would hide a table whose migration forgot it.
+  const { rows } = await withClient(rawUrl, (client) =>
+    client.query(
+      `SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p') AND NOT c.relrowsecurity
+        ORDER BY c.relname`,
+    ),
+  );
+  if (rows.length > 0) {
+    console.error(
+      `[test-db] Row Level Security is off on: ${rows.map((r) => r.relname).join(", ")}. ` +
+        "The migration that creates a table must enable RLS on it.",
+    );
+    process.exit(1);
+  }
   process.exit(0);
 }
 

@@ -96,9 +96,11 @@ Caveats:
 
 ### Test databases
 
-`prisma db push` (used for the test DBs) does not run raw-SQL migrations, so
-`npm run test:db:prepare` and Playwright's global setup apply the RLS
-migration afterwards (`tests/applyRlsLockdown.ts`). All tests run with RLS on.
+`npm run test:db:prepare` (also run by Playwright's global setup) empties the
+test database and applies every migration with `prisma migrate deploy`, so the
+RLS migration runs like in production and all tests run with RLS on. It fails if
+any table in `public` has RLS off: a migration that creates a table must enable
+RLS on it itself.
 `tests/integration/rlsMigration.test.ts` simulates Supabase's roles and
 default grants inside a rolled-back transaction and checks that the migration
 removes all of it.

@@ -1,13 +1,10 @@
 /**
  * Applies the deny-all RLS migration (prisma/migrations/*_rls_deny_all) to a
- * database. The test databases are created with `prisma db push`, which only
- * syncs the Prisma schema and never runs raw-SQL migrations, so the test-DB
- * prepare script, Playwright's global setup and the RLS integration test call
- * this to run every test against an RLS-enabled database like production.
+ * database again, for the RLS integration test. The test databases are built
+ * with `prisma migrate deploy` (scripts/test-db.mjs), so they already run with
+ * RLS enabled like production.
  *
  * The caller must pass a URL that already passed assertSafeTestDb().
- * Plain TypeScript (no enums / parameter properties) so scripts/test-db.mjs
- * can import it with Node's native type stripping.
  */
 import fs from "node:fs";
 import path from "node:path";
