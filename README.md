@@ -82,10 +82,10 @@ Ensure you have the following software architectures installed on your host syst
 #### Step 2.1: Clone the Repository
 Clone the project repository from the remote server and navigate into the root workspace directory:
 ```bash 
-git clone https://github.com/alexricardo02/gloo-app.git
+git clone https://github.com/alexricardo02/gloo.git
 ```
 ```bash 
-cd gloo-app
+cd gloo
 ```
 
 #### Step 2.2: Install Package Dependencies
@@ -153,8 +153,8 @@ cp .env.test.example .env.test
 #    (equivalent: docker exec gloo-db createdb -U party_admin gloo_test)
 npm run test:db:create
 
-# 3. Sync the Prisma schema into the test database and apply the deny-all RLS
-#    migration (re-run after schema changes)
+# 3. Empty the test database and apply all migrations with `prisma migrate deploy`
+#    (re-run after schema changes)
 npm run test:db:prepare
 ```
 
@@ -185,7 +185,7 @@ Before running the E2E tests for the first time, ensure you install the required
 npx playwright install
 ```
 
-Playwright uses the same `.env.test` / `gloo_test` setup as above. Its global setup **wipes and recreates `gloo_test`** (`prisma db push --force-reset`) after re-checking the guard, and it starts its **own** dev server on port **3100** (override with `E2E_PORT`) connected to the test database, with `E2E_ENABLED=1` so the `/api/e2e` helper works. It never reuses an existing server, so **stop any `npm run dev` first** (Next 16 allows only one `next dev` per project). The `/api/e2e` helper returns 404 unless `NODE_ENV !== "production"`, `E2E_ENABLED=1`, the request comes from localhost, and the `x-e2e-secret` header matches `E2E_TEST_SECRET` (auto-generated per run if empty).
+Playwright uses the same `.env.test` / `gloo_test` setup as above. Its global setup **wipes and rebuilds `gloo_test`** from the migrations (`scripts/test-db.mjs prepare`) after re-checking the guard, and it starts its **own** dev server on port **3100** (override with `E2E_PORT`) connected to the test database, with `E2E_ENABLED=1` so the `/api/e2e` helper works. It never reuses an existing server, so **stop any `npm run dev` first** (Next 16 allows only one `next dev` per project). The `/api/e2e` helper returns 404 unless `NODE_ENV !== "production"`, `E2E_ENABLED=1`, the request comes from localhost, and the `x-e2e-secret` header matches `E2E_TEST_SECRET` (auto-generated per run if empty).
 
 Execution Commands:
 
@@ -242,7 +242,7 @@ The browser never talks to the database or to Supabase Realtime. Reads go throug
 
 - **Unread counts:** `Chat.hostALastReadAt` / `hostBLastReadAt`. Messages not sent by me after my marker are unread; opening a chat moves the marker. The nav badge shows the number of chats with unread messages. The other participant's read state is never exposed.
 - **Pagination:** messages are keyset-paginated on `(createdAt, id)` (50 per page, "load older" on scroll); the chat list is cursor-paginated.
-- **Deny-all RLS:** migration `*_rls_deny_all` enables RLS on every `public` table with no policies and revokes all privileges from `anon` / `authenticated`, so the anon key grants no data access. Prisma connects as the table owner and is unaffected. The test DB scripts apply it after `db push`.
+- **Deny-all RLS:** migration `*_rls_deny_all` enables RLS on every `public` table with no policies and revokes all privileges from `anon` / `authenticated`, so the anon key grants no data access. Prisma connects as the table owner and is unaffected. The test DB is built with `prisma migrate deploy`, so it runs there too; a migration that creates a table must enable RLS on it itself.
 
 Design, env vars and post-deploy verification commands: [docs/realtime-security.md](docs/realtime-security.md).
 
